@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* 万象境 · 水墨古风底色（设计令牌预留位，后续统一由此管理配色） */
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+}

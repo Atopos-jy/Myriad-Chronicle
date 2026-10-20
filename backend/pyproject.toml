@@ -1,0 +1,29 @@
+[project]
+name = "myriad-chronicle-backend"
+version = "0.1.0"
+description = "万象境 Myriad Chronicle —— Agno 多 Agent 后端"
+requires-python = ">=3.12"
+dependencies = [
+    "agno[sqlite]>=3.0.5",         # 多 Agent 框架；[sqlite] 提供 SqliteDb 所需的 sqlalchemy
+    "openai",                      # Agno 走 OpenAI 兼容网关
+    "fastapi",                     # Web 框架
+    "uvicorn[standard]",           # ASGI 服务器
+    "sse-starlette",               # SSE 流式响应
+    "pydantic-settings",           # 从 .env 读配置
+    "sqlalchemy>=2.0",             # ORM：世界 / 角色 / 关系持久层
+    "psycopg[binary]>=3.2",        # PostgreSQL 驱动
+    "pyjwt>=2.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",                      # 测试框架
+    "httpx",                       # ASGI 测试客户端
+]
+
+[tool.uv]
+# 扁平布局（app 为顶层包），不做打包安装
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

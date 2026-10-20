@@ -1,0 +1,121 @@
+"""剧情路由：章节创建、推进、用户选择。
+
+所有接口要求登录，且章节所属世界必须归当前用户所有。
+"""
+
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_user, get_owned_world
+from app.api.schemas.story import (
+    AdvanceRequest,
+    AdvanceResult,
+    ChapterCreate,
+    ChapterOut,
+    ChooseRequest,
+    ChooseResult,
+)
+from app.models.story import Chapter
+from app.models.user import User
+from app.models.world import World
+from app.services.character_act_service import CharacterActError
+from app.services.story_service import StoryStateError, advance, submit_choice
+from app.storage.pg import get_session
+
+router = APIRouter(tags=["story"])
+
+
+def _get_chapter(
+    session: Session, chapter_id: UUID, user: User
+) -> tuple[Chapter, World]:
+    """取章节并校验归属（越权与不存在都 404）。"""
+    chapter = session.get(Chapter, chapter_id)
+    if chapter is None:
+        raise HTTPException(status_code=404, detail="章节不存在")
+    world = get_owned_world(chapter.world_id, user, session)
+    return chapter, world
+
+
+@router.get("/worlds/{world_id}/chapters", response_model=list[ChapterOut])
+def list_chapters(
+    world_id: UUID,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> list[ChapterOut]:
+    """某世界的章节列表，按序号升序。"""
+    get_owned_world(world_id, user, session)
+    stmt = (
+        select(Chapter)
+        .where(Chapter.world_id == world_id)
+        .order_by(Chapter.chapter_index.asc())
+    )
+    return [ChapterOut.model_validate(c) for c in session.scalars(stmt).all()]
+
+
+@router.post("/worlds/{world_id}/chapters", response_model=ChapterOut, status_code=201)
+def create_chapter(
+    world_id: UUID,
+    payload: ChapterCreate,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> ChapterOut:
+    """创建章节，初始状态为 IDLE。"""
+    world = get_owned_world(world_id, user, session)
+    chapter = Chapter(
+        world_id=world.id,
+        chapter_index=payload.chapter_index,
+        title=payload.title,
+        state="IDLE",
+        context={},
+    )
+    session.add(chapter)
+    session.commit()
+    session.refresh(chapter)
+    return ChapterOut.model_validate(chapter)
+
+
+@router.post("/chapters/{chapter_id}/advance", response_model=AdvanceResult)
+async def advance_chapter(
+    chapter_id: UUID,
+    payload: AdvanceRequest,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> AdvanceResult:
+    """自动推进章节。
+
+    会真实调用 LLM：参与角色每个一次决策，所以耗时随角色数线性增长。
+    停在 USER_CHOICE 时返回候选项，等 /choose。
+    """
+    chapter, world = _get_chapter(session, chapter_id, user)
+
+    if chapter.state == "CHAPTER_END":
+        raise HTTPException(status_code=409, detail="本章已结束，请创建新章节")
+
+    try:
+        return await advance(session, chapter, world, payload)
+    except StoryStateError as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except CharacterActError as exc:
+        # 角色决策失败：回滚，避免留下半章数据
+        session.rollback()
+        raise HTTPException(status_code=502, detail=f"角色决策失败：{exc}") from exc
+
+
+@router.post("/chapters/{chapter_id}/choose", response_model=ChooseResult)
+def choose(
+    chapter_id: UUID,
+    payload: ChooseRequest,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> ChooseResult:
+    """提交用户选择，章节进入结算并结束。"""
+    chapter, world = _get_chapter(session, chapter_id, user)
+    try:
+        return submit_choice(session, chapter, world, payload.option_id)
+    except StoryStateError as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
