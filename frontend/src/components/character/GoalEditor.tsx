@@ -1,6 +1,8 @@
 /** 目标列表编辑器：长期 / 短期目标共用一张表，用 type 区分。 */
 
 import { Button } from '../ui/Button'
+import { Field, Select, TextInput } from '@/components/ui/Field'
+import { useId } from 'react'
 import type { Goal } from '../../types/domain'
 
 interface Props {
@@ -18,6 +20,7 @@ const emptyGoal = (): Goal => ({
 })
 
 export function GoalEditor({ goals, onChange }: Props) {
+  const editorId = useId()
   const update = (index: number, patch: Partial<Goal>) =>
     onChange(goals.map((g, i) => (i === index ? { ...g, ...patch } : g)))
 
@@ -33,43 +36,45 @@ export function GoalEditor({ goals, onChange }: Props) {
           className="rounded border border-stone-200 bg-white p-3 text-sm"
         >
           <div className="flex gap-2">
-            <select
+            <Select
+              unstyled
+              aria-label="目标类型"
+              id={`${editorId}-${index}-type`}
+              options={[{ value: 'long', label: '长期' }, { value: 'short', label: '短期' }]}
               value={goal.type}
               onChange={(e) => update(index, { type: e.target.value as Goal['type'] })}
               className="w-20 shrink-0 rounded border border-stone-300 px-2 py-1 text-xs"
-            >
-              <option value="long">长期</option>
-              <option value="short">短期</option>
-            </select>
-            <input
+            />
+            <TextInput
+              unstyled
+              id={`${editorId}-${index}-description`}
+              aria-label="目标内容"
               value={goal.description}
               onChange={(e) => update(index, { description: e.target.value })}
               placeholder="目标内容，如：寻找父亲死亡真相"
               className="min-w-0 flex-1 rounded border border-stone-300 px-2 py-1 text-sm focus:border-stone-500 focus:outline-none"
             />
-            <button
+            <Button variant="plain"
               type="button"
               onClick={() => onChange(goals.filter((_, i) => i !== index))}
               className="shrink-0 px-2 text-stone-400 hover:text-red-600"
               aria-label="删除目标"
             >
               ×
-            </button>
+            </Button>
           </div>
 
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <label className="text-[11px] text-stone-500">
-              优先级
-              <input
+            <Field label="优先级" labelClassName="block text-[11px] text-stone-500">
+              <TextInput unstyled
                 type="number"
                 value={goal.priority}
                 onChange={(e) => update(index, { priority: Number(e.target.value) || 0 })}
                 className="mt-0.5 w-full rounded border border-stone-300 px-2 py-1 text-xs"
               />
-            </label>
-            <label className="text-[11px] text-stone-500">
-              进度
-              <input
+            </Field>
+            <Field label="进度" labelClassName="block text-[11px] text-stone-500">
+              <TextInput unstyled
                 type="number"
                 min={0}
                 max={100}
@@ -77,24 +82,22 @@ export function GoalEditor({ goals, onChange }: Props) {
                 onChange={(e) => update(index, { progress: Number(e.target.value) || 0 })}
                 className="mt-0.5 w-full rounded border border-stone-300 px-2 py-1 text-xs"
               />
-            </label>
-            <label className="text-[11px] text-stone-500">
-              状态
-              <input
+            </Field>
+            <Field label="状态" labelClassName="block text-[11px] text-stone-500">
+              <TextInput unstyled
                 value={goal.status}
                 onChange={(e) => update(index, { status: e.target.value })}
                 className="mt-0.5 w-full rounded border border-stone-300 px-2 py-1 text-xs"
               />
-            </label>
-            <label className="text-[11px] text-stone-500">
-              期限
-              <input
+            </Field>
+            <Field label="期限" labelClassName="block text-[11px] text-stone-500">
+              <TextInput unstyled
                 value={goal.deadline}
                 onChange={(e) => update(index, { deadline: e.target.value })}
                 placeholder="三天内"
                 className="mt-0.5 w-full rounded border border-stone-300 px-2 py-1 text-xs"
               />
-            </label>
+            </Field>
           </div>
         </div>
       ))}

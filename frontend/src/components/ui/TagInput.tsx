@@ -3,9 +3,11 @@
  * 回车或逗号提交一个标签，点 × 删除。
  */
 
+import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
 
 import { useFieldId } from './field-context'
+import { TextInput } from '@/components/ui/Field'
 
 interface Props {
   value: string[]
@@ -48,19 +50,19 @@ export function TagInput({ value, onChange, placeholder, disabled }: Props) {
           >
             {tag}
             {!disabled && (
-              <button
+              <Button variant="plain"
                 type="button"
                 onClick={() => onChange(value.filter((t) => t !== tag))}
                 className="text-stone-400 hover:text-red-600"
                 aria-label={`删除 ${tag}`}
               >
                 ×
-              </button>
+              </Button>
             )}
           </span>
         ))}
         {!disabled && (
-          <input
+          <TextInput unstyled
             id={fieldId}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

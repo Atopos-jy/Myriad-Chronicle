@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { Empty, ErrorBar, Loading } from '../components/ui/Feedback'
 import { WorldCreateDialog } from '../components/world/WorldCreateDialog'
+import { useConfirm } from '@/hooks/useConfirm'
 import { worldsApi } from '../services/worlds'
 import { GENRE_LABEL, type WorldListItem } from '../types/domain'
 
@@ -15,6 +16,7 @@ function formatDate(iso: string): string {
 }
 
 export function WorldsPage() {
+  const { confirm, confirmationDialog } = useConfirm()
   const [worlds, setWorlds] = useState<WorldListItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +39,7 @@ export function WorldsPage() {
   }, [load])
 
   const handleDelete = async (world: WorldListItem) => {
-    if (!window.confirm(`确定删除世界「${world.name}」？其下角色与关系会一并删除。`)) return
+    if (!(await confirm(`确定删除世界「${world.name}」？其下角色与关系会一并删除。`))) return
     try {
       await worldsApi.remove(world.id)
       setWorlds((prev) => prev.filter((w) => w.id !== world.id))
@@ -96,7 +98,7 @@ export function WorldsPage() {
                 <span>{formatDate(world.updated_at)}</span>
               </div>
 
-              <button
+              <Button variant="plain"
                 type="button"
                 onClick={(e) => {
                   // 阻止冒泡，否则会触发 Link 的跳转
@@ -107,12 +109,13 @@ export function WorldsPage() {
                 className="absolute right-3 top-3 hidden text-xs text-stone-400 hover:text-red-600 group-hover:block"
               >
                 删除
-              </button>
+              </Button>
             </Link>
           ))}
         </div>
       )}
 
+      {confirmationDialog}
       <WorldCreateDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}

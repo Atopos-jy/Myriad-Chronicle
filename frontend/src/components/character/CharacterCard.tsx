@@ -1,5 +1,6 @@
 /** 角色卡片：展示身份摘要、人格特征、当前情绪与目标数。 */
 
+import { Button } from '@/components/ui/Button'
 import { CHARACTER_STATUS_LABEL, type Character } from '../../types/domain'
 
 interface Props {
@@ -82,27 +83,27 @@ export function CharacterCard({ character, onEdit, onDelete, onAct }: Props) {
       <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs text-stone-400">
         <span>{longGoals.length > 0 ? `长期目标 ${longGoals.length} 项` : '未设定目标'}</span>
         <span className="hidden gap-2 group-hover:flex">
-          <button
+          <Button variant="plain"
             type="button"
             onClick={() => onAct(character)}
             className="text-stone-500 hover:text-stone-900"
           >
             行动
-          </button>
-          <button
+          </Button>
+          <Button variant="plain"
             type="button"
             onClick={() => onEdit(character)}
             className="text-stone-500 hover:text-stone-900"
           >
             编辑
-          </button>
-          <button
+          </Button>
+          <Button variant="plain"
             type="button"
             onClick={() => onDelete(character)}
             className="text-stone-500 hover:text-red-600"
           >
             删除
-          </button>
+          </Button>
         </span>
       </div>
     </article>

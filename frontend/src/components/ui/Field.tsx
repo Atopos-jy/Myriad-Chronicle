@@ -7,11 +7,11 @@
 
 import * as LabelPrimitive from '@radix-ui/react-label'
 import * as SelectPrimitive from '@radix-ui/react-select'
+import { TextArea as ThemesTextArea, TextField } from '@radix-ui/themes'
 import {
   useId,
-  type InputHTMLAttributes,
+  type ComponentPropsWithoutRef,
   type ReactNode,
-  type TextareaHTMLAttributes,
 } from 'react'
 
 import { FieldIdContext, useFieldId } from './field-context'
@@ -26,16 +26,18 @@ interface FieldProps {
   label: string
   hint?: string
   children: ReactNode
+  className?: string
+  labelClassName?: string
 }
 
 /** 标签行 + 控件，纵向排布。 */
-export function Field({ label, hint, children }: FieldProps) {
+export function Field({ label, hint, children, className, labelClassName }: FieldProps) {
   const id = useId()
   return (
-    <div className="block">
+    <div className={className ?? 'block'}>
       <LabelPrimitive.Root
         htmlFor={id}
-        className="mb-1 block text-xs tracking-wider text-stone-500"
+        className={labelClassName ?? 'mb-1 block text-xs tracking-wider text-stone-500'}
       >
         {label}
       </LabelPrimitive.Root>
@@ -45,22 +47,33 @@ export function Field({ label, hint, children }: FieldProps) {
   )
 }
 
-export function TextInput({ id, className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+interface TextInputProps extends ComponentPropsWithoutRef<typeof TextField.Root> {
+  /** 紧凑编辑器和标签输入保留原有外观，由调用方提供完整样式。 */
+  unstyled?: boolean
+}
+
+export function TextInput({ id, className, unstyled = false, ...props }: TextInputProps) {
   const fieldId = useFieldId()
-  return <input {...props} id={id ?? fieldId} className={`${INPUT_CLASS} ${className ?? ''}`} />
+  return (
+    <TextField.Root
+      {...props}
+      id={id ?? fieldId}
+      className={`ui-text-input ${unstyled ? '' : INPUT_CLASS} ${className ?? ''}`}
+    />
+  )
 }
 
 export function TextArea({
   id,
   className,
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: ComponentPropsWithoutRef<typeof ThemesTextArea>) {
   const fieldId = useFieldId()
   return (
-    <textarea
+    <ThemesTextArea
       {...props}
       id={id ?? fieldId}
-      className={`${INPUT_CLASS} resize-y ${className ?? ''}`}
+      className={`ui-text-area ${INPUT_CLASS} resize-y ${className ?? ''}`}
     />
   )
 }
@@ -84,6 +97,8 @@ interface SelectProps {
   className?: string
   id?: string
   name?: string
+  'aria-label'?: string
+  unstyled?: boolean
 }
 
 /**
@@ -113,6 +128,8 @@ export function Select({
   className,
   id,
   name,
+  'aria-label': ariaLabel,
+  unstyled = false,
 }: SelectProps) {
   const fieldId = useFieldId()
   const selected = options.find((option) => option.value === value)
@@ -126,7 +143,8 @@ export function Select({
     >
       <SelectPrimitive.Trigger
         id={id ?? fieldId}
-        className={`${INPUT_CLASS} ${TRIGGER_CLASS} ${className ?? ''}`}
+        aria-label={ariaLabel}
+        className={`${unstyled ? '' : INPUT_CLASS} ${TRIGGER_CLASS} ${className ?? ''}`}
       >
         <span className={`truncate ${selected ? '' : 'text-stone-400'}`}>
           {selected?.label ?? placeholder}

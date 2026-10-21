@@ -1,5 +1,6 @@
 /** 应用外壳：左侧导航 + 右侧内容区，各页面通过路由Outlet 渲染。 */
 
+import { Button } from '@/components/ui/Button'
 import { NavLink, Outlet } from 'react-router-dom'
 
 import { useAuthStore } from '../stores/useAuthStore'
@@ -47,13 +48,13 @@ export function AppShell() {
               <p className="truncate text-[11px] text-stone-400">{user.email}</p>
             </>
           )}
-          <button
+          <Button variant="plain"
             type="button"
             onClick={logout}
             className="mt-2 text-[11px] text-stone-400 hover:text-red-600"
           >
             退出登录
-          </button>
+          </Button>
         </div>
       </aside>
 

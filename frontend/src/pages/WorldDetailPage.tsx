@@ -13,6 +13,7 @@ import { RelationshipGraph } from '../components/relationship/RelationshipGraph'
 import { Button } from '../components/ui/Button'
 import { Empty, ErrorBar, Loading } from '../components/ui/Feedback'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/Tabs'
+import { useConfirm } from '@/hooks/useConfirm'
 import { charactersApi } from '../services/characters'
 import { memoryApi, type MemoryQuery } from '../services/memory'
 import { relationshipsApi } from '../services/relationships'
@@ -49,6 +50,7 @@ function summarizeSetting(world: World): string {
 }
 
 export function WorldDetailPage() {
+  const { confirm, confirmationDialog } = useConfirm()
   const { worldId } = useParams<{ worldId: string }>()
 
   const [world, setWorld] = useState<World | null>(null)
@@ -114,7 +116,7 @@ export function WorldDetailPage() {
   }, [tab, loadMemories])
 
   const handleDeleteCharacter = async (character: Character) => {
-    if (!window.confirm(`确定删除角色「${character.name}」？`)) return
+    if (!(await confirm(`确定删除角色「${character.name}」？`))) return
     try {
       await charactersApi.remove(character.id)
       setCharacters((prev) => prev.filter((c) => c.id !== character.id))
@@ -126,7 +128,7 @@ export function WorldDetailPage() {
   }
 
   const handleDeleteRelationship = async (rel: Relationship) => {
-    if (!window.confirm('确定删除这条关系？')) return
+    if (!(await confirm('确定删除这条关系？'))) return
     try {
       await relationshipsApi.remove(rel.id)
       setRelationships((prev) => prev.filter((r) => r.id !== rel.id))
@@ -136,7 +138,7 @@ export function WorldDetailPage() {
   }
 
   const handleDeleteMemory = async (memory: CharacterMemory) => {
-    if (!window.confirm('确定删除这条记忆？')) return
+    if (!(await confirm('确定删除这条记忆？'))) return
     try {
       await memoryApi.remove(memory.id)
       setMemories((prev) => prev.filter((m) => m.id !== memory.id))
@@ -340,13 +342,13 @@ export function WorldDetailPage() {
                             {rel.summary || '—'}
                           </td>
                           <td className="px-4 py-2 text-right">
-                            <button
+                            <Button variant="plain"
                               type="button"
                               onClick={() => void handleDeleteRelationship(rel)}
                               className="text-xs text-stone-400 hover:text-red-600"
                             >
                               删除
-                            </button>
+                            </Button>
                           </td>
                         </tr>
                       ))}
@@ -372,6 +374,7 @@ export function WorldDetailPage() {
         </TabsContent>
       </Tabs>
 
+      {confirmationDialog}
       {worldId && (
         <CharacterFormDialog
           open={formOpen}

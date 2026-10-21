@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { Button } from '../ui/Button'
+import { Field, Select, TextInput } from '@/components/ui/Field'
 import { Empty, Loading } from '../ui/Feedback'
 import type { MemoryQuery } from '../../services/memory'
 import {
@@ -48,45 +49,32 @@ export function MemoryPanel({
     <div>
       {/* 筛选栏 */}
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="text-xs text-stone-500">
-          角色
-          <select
+        <Field label="角色" labelClassName="block text-xs text-stone-500">
+          <Select
+            unstyled
+            options={[{ value: '', label: '全部角色' }, ...characters.map((c) => ({ value: c.id, label: c.name }))]}
             value={query.characterId ?? ''}
             onChange={(e) =>
               onQueryChange({ ...query, characterId: e.target.value || undefined })
             }
             className="mt-1 block rounded border border-stone-300 bg-white px-2 py-1.5 text-sm text-stone-800 focus:border-stone-500 focus:outline-none"
-          >
-            <option value="">全部角色</option>
-            {characters.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </Field>
 
-        <label className="text-xs text-stone-500">
-          类型
-          <select
+        <Field label="类型" labelClassName="block text-xs text-stone-500">
+          <Select
+            unstyled
+            options={[{ value: '', label: '全部类型' }, ...Object.entries(MEMORY_TYPE_LABEL).map(([value, label]) => ({ value, label }))]}
             value={query.memoryType ?? ''}
             onChange={(e) =>
               onQueryChange({ ...query, memoryType: e.target.value || undefined })
             }
             className="mt-1 block rounded border border-stone-300 bg-white px-2 py-1.5 text-sm text-stone-800 focus:border-stone-500 focus:outline-none"
-          >
-            <option value="">全部类型</option>
-            {Object.entries(MEMORY_TYPE_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </Field>
 
-        <label className="min-w-48 flex-1 text-xs text-stone-500">
-          关键词
-          <input
+        <Field label="关键词" className="min-w-48 flex-1" labelClassName="block text-xs text-stone-500">
+          <TextInput unstyled
             value={draftKeyword}
             onChange={(e) => setDraftKeyword(e.target.value)}
             onKeyDown={(e) => {
@@ -96,7 +84,7 @@ export function MemoryPanel({
             placeholder="搜索记忆内容，回车确认"
             className="mt-1 block w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-stone-500 focus:outline-none"
           />
-        </label>
+        </Field>
 
         <Button onClick={onCreate}>新增记忆</Button>
       </div>
@@ -149,13 +137,13 @@ export function MemoryPanel({
                       />
                     </div>
                   </div>
-                  <button
+                  <Button variant="plain"
                     type="button"
                     onClick={() => onDelete(memory)}
                     className="text-xs text-stone-400 opacity-0 transition group-hover:opacity-100 hover:text-red-600"
                   >
                     删除
-                  </button>
+                  </Button>
                 </div>
               </div>
             </li>

@@ -1,7 +1,9 @@
+import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
 import type { ChatMessage } from '../types/agent'
+import { TextInput } from '@/components/ui/Field'
 
 interface Props {
   messages: ChatMessage[]
@@ -49,7 +51,8 @@ export function ChatPanel({ messages, streaming, onSend, onStop }: Props) {
       </div>
 
       <form onSubmit={handleSubmit} className="flex gap-2">
-        <input
+        <TextInput unstyled
+          aria-label="消息"
           className="flex-1 rounded border border-stone-300 px-3 py-2 text-sm disabled:bg-stone-100"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -57,20 +60,20 @@ export function ChatPanel({ messages, streaming, onSend, onStop }: Props) {
           disabled={streaming}
         />
         {streaming ? (
-          <button
+          <Button variant="plain"
             type="button"
             onClick={onStop}
             className="rounded border border-stone-300 px-5 py-2 text-sm text-stone-600 hover:bg-stone-100"
           >
             停止
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button variant="plain"
             type="submit"
             className="rounded bg-stone-800 px-5 py-2 text-sm text-stone-50 hover:bg-stone-700"
           >
             发送
-          </button>
+          </Button>
         )}
       </form>
     </section>

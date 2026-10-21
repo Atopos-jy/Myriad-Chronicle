@@ -1,3 +1,5 @@
+@layer theme, base, radix, components, utilities;
+@import "@radix-ui/themes/styles.css" layer(radix);
 @import "tailwindcss";
 
 /* 万象境 · 水墨古风底色（设计令牌预留位，后续统一由此管理配色） */
@@ -8,6 +10,76 @@
 body {
   margin: 0;
   font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+}
+
+/* Themes 负责控件行为，保留现有 stone 配色、字体、边框与尺寸。 */
+.radix-themes {
+  --default-font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --heading-font-family: var(--default-font-family);
+  background-color: transparent;
+  color: inherit;
+}
+
+.ui-text-input,
+.ui-text-area {
+  height: auto;
+  min-height: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.ui-text-input .rt-TextFieldInput,
+.ui-text-area .rt-TextAreaInput {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+.ui-text-input .rt-TextFieldInput::placeholder,
+.ui-text-area .rt-TextAreaInput::placeholder {
+  color: var(--color-stone-400);
+}
+
+.ui-text-input:focus-within,
+.ui-text-area:focus-within {
+  border-color: var(--color-stone-500);
+}
+
+.ui-text-input:has(.rt-TextFieldInput:disabled) {
+  color: var(--color-stone-400);
+  background-color: var(--color-stone-100);
+}
+
+.ui-button {
+  height: auto;
+  min-height: 0;
+  gap: 0;
+  font-weight: inherit;
+  box-shadow: none;
+  transform: none;
+}
+
+@layer components {
+  .ui-button {
+    line-height: inherit;
+  }
+
+  /* 行内操作按钮由原调用位置的 utility 类保持原有尺寸和颜色。 */
+  .ui-button-plain {
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    font-size: inherit;
+    color: inherit;
+    background: transparent;
+  }
 }
 
 /*

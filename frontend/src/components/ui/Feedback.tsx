@@ -1,5 +1,6 @@
 /** 异步三态：加载 / 空 / 错误。各列表页复用，避免每页写一遍占位。 */
 
+import { Button } from '@/components/ui/Button'
 import type { ReactNode } from 'react'
 
 interface LoadingProps {
@@ -36,13 +37,13 @@ export function ErrorBar({ message, onRetry }: ErrorBarProps) {
     <div className="flex items-center justify-between rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
       <span>{message}</span>
       {onRetry && (
-        <button
+        <Button variant="plain"
           type="button"
           onClick={onRetry}
           className="ml-4 rounded border border-red-300 px-2 py-1 text-xs hover:bg-red-100"
         >
           重试
-        </button>
+        </Button>
       )}
     </div>
   )
