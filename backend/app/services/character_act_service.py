@@ -128,7 +128,9 @@ def _apply_result(session: Session, character: Character, result: CharacterActio
         applied["memories"] += 1
 
     change = result.runtime_change
-    if change is not None:
+    # 先判断「真有变化」再建行：模型经常返回 {"health_delta": 0, "location": null}，
+    # 若只看 change is not None 就会凭空插一行 health=100 的空记录。
+    if change is not None and (change.health_delta or change.location):
         runtime = character.runtime_state
         if runtime is None:
             runtime = CharacterRuntimeState(character_id=character.id)
