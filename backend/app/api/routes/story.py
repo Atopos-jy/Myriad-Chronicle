@@ -18,11 +18,14 @@ from app.api.schemas.story import (
     ChooseRequest,
     ChooseResult,
 )
+from app.api.schemas.world_check import EventCheckResult, WorldCheckRequest
+from app.models.character import Character
 from app.models.story import Chapter
 from app.models.user import User
 from app.models.world import World
 from app.services.character_act_service import CharacterActError
 from app.services.story_service import StoryStateError, advance, submit_choice
+from app.services.world_check_service import EventRejected, check_event
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["story"])
@@ -77,6 +80,39 @@ def create_chapter(
     return ChapterOut.model_validate(chapter)
 
 
+@router.post("/worlds/{world_id}/check", response_model=EventCheckResult)
+async def check_world_event(
+    world_id: UUID,
+    payload: WorldCheckRequest,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> EventCheckResult:
+    """独立预校验：只判断事件能否成立，不推进章节、不创建事件。
+
+    与 /advance 的区别：被拒时返回 200 + allowed=false，而不是 409。
+    调用方是在「先问问能不能做」，拒绝本身是正常的业务结论。
+    """
+    world = get_owned_world(world_id, user, session)
+
+    stmt = select(Character).where(
+        Character.world_id == world.id, Character.status == "active"
+    )
+    if payload.participants:
+        stmt = stmt.where(Character.id.in_(payload.participants))
+    characters = list(session.scalars(stmt).all())
+    if payload.participants and len(characters) < len(set(payload.participants)):
+        raise HTTPException(
+            status_code=404, detail="部分参与角色不存在、不属于该世界或非活跃状态"
+        )
+
+    try:
+        return await check_event(session, world, payload.event, characters)
+    except EventRejected as exc:
+        # 审计记录已由独立 Session 提交，这里只回滚本请求内的其余变更
+        session.rollback()
+        return exc.result
+
+
 @router.post("/chapters/{chapter_id}/advance", response_model=AdvanceResult)
 async def advance_chapter(
     chapter_id: UUID,
@@ -96,6 +132,12 @@ async def advance_chapter(
 
     try:
         return await advance(session, chapter, world, payload)
+    except EventRejected as exc:
+        session.rollback()
+        detail = exc.result.reason or "事件不符合世界规则"
+        if exc.result.violations:
+            detail = f"{detail}（{'；'.join(exc.result.violations)}）"
+        raise HTTPException(status_code=409, detail=detail) from exc
     except StoryStateError as exc:
         session.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc

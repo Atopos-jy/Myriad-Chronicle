@@ -13,7 +13,7 @@
 - 角色守卫：参与角色必须存在且为 active；
 - 选择守卫：提交的选项必须属于当前候选项。
 
-世界规则守卫（world_agent 负责）尚未接入，留到下一步。
+世界规则守卫在 IDLE 迁移前执行；时间线守卫待统一时间结构后接入。
 """
 
 import uuid
@@ -36,6 +36,7 @@ from app.models.relationship import CharacterRelationship
 from app.models.story import Chapter, StoryEvent, WorldSnapshot
 from app.models.world import World
 from app.services.character_act_service import run_character_action
+from app.services.world_check_service import check_event
 
 
 class ChapterState(str, Enum):
@@ -302,9 +303,14 @@ async def advance(
 
     # ① IDLE → EVENT_TRIGGER
     if chapter.state == ChapterState.IDLE.value:
+        # 闸门必须先于事件创建和状态迁移；拒绝时章节仍停在 IDLE。
+        gate_text = (payload.event or "").strip() or f"第 {chapter.chapter_index} 章开始"
+        check = await check_event(session, world, gate_text, characters)
         event = _create_event(session, chapter, world, payload.event, characters)
+        event.result = {"world_check": check.model_dump(mode="json")}
         chapter.context = {
             **chapter.context,
+            "world_check": check.model_dump(mode="json"),
             "current_event_id": str(event.id),
             "event_text": payload.event or event.trigger.get("description", ""),
             "participants": [str(c.id) for c in characters],
@@ -322,6 +328,7 @@ async def advance(
         if event is not None:
             # 把角色反应写进事件的 result，事件与行动不再割裂
             event.result = {
+                **event.result,
                 "reactions": [r.model_dump(mode="json") for r in reactions]
             }
 
