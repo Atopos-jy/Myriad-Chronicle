@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import { Field, Select, TextArea } from '../ui/Field'
 import { Modal } from '../ui/Modal'
+import { Slider } from '../ui/Slider'
 import { relationshipsApi } from '../../services/relationships'
 import type { Character, Relationship } from '../../types/domain'
 
@@ -112,23 +113,23 @@ export function RelationshipDialog({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={`信任度 ${trust}`}>
-            <input
-              type="range"
+            <Slider
+              value={trust}
+              onValueChange={setTrust}
               min={-100}
               max={100}
-              value={trust}
-              onChange={(e) => setTrust(Number(e.target.value))}
-              className="mt-2 w-full accent-stone-700"
+              aria-label="信任度"
+              className="mt-2"
             />
           </Field>
           <Field label={`亲密度 ${intimacy}`}>
-            <input
-              type="range"
+            <Slider
+              value={intimacy}
+              onValueChange={setIntimacy}
               min={-100}
               max={100}
-              value={intimacy}
-              onChange={(e) => setIntimacy(Number(e.target.value))}
-              className="mt-2 w-full accent-stone-700"
+              aria-label="亲密度"
+              className="mt-2"
             />
           </Field>
         </div>

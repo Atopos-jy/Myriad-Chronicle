@@ -12,6 +12,7 @@ import { RelationshipDialog } from '../components/relationship/RelationshipDialo
 import { RelationshipGraph } from '../components/relationship/RelationshipGraph'
 import { Button } from '../components/ui/Button'
 import { Empty, ErrorBar, Loading } from '../components/ui/Feedback'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/Tabs'
 import { charactersApi } from '../services/characters'
 import { memoryApi, type MemoryQuery } from '../services/memory'
 import { relationshipsApi } from '../services/relationships'
@@ -212,31 +213,27 @@ export function WorldDetailPage() {
         </div>
       )}
 
-      <nav className="mt-6 flex gap-1 border-b border-stone-200">
-        {(
-          [
-            ['characters', `角色 ${characters.length}`],
-            ['relations', `关系图 ${relationships.length}`],
-            // 记忆是懒加载的，标签上不显示数量以免误导
-            ['memories', '记忆'],
-          ] as Array<[Tab, string]>
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setTab(value)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm transition ${
-              tab === value
-                ? 'border-stone-800 text-stone-900'
-                : 'border-transparent text-stone-500 hover:text-stone-800'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <Tabs
+        value={tab}
+        onValueChange={(next) => setTab(next as Tab)}
+        className="mt-6"
+      >
+        <TabsList>
+          {(
+            [
+              ['characters', `角色 ${characters.length}`],
+              ['relations', `关系图 ${relationships.length}`],
+              // 记忆是懒加载的，标签上不显示数量以免误导
+              ['memories', '记忆'],
+            ] as Array<[Tab, string]>
+          ).map(([value, label]) => (
+            <TabsTrigger key={value} value={value}>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      <div className="mt-6">
+        <TabsContent value={tab} className="mt-6">
         {tab === 'characters' ? (
           <>
             <div className="mb-4 flex justify-end">
@@ -372,7 +369,8 @@ export function WorldDetailPage() {
             loading={memoryLoading}
           />
         )}
-      </div>
+        </TabsContent>
+      </Tabs>
 
       {worldId && (
         <CharacterFormDialog

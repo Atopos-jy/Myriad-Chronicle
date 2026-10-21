@@ -9,3 +9,66 @@ body {
   margin: 0;
   font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
 }
+
+/*
+ * Radix 弹层的进出场动画。
+ * 组件里只挂语义化的 .ui-* 类，具体动效集中在此，便于统一节奏与降级。
+ */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ui-pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.ui-overlay[data-state="open"] {
+  animation: ui-fade-in 140ms ease-out;
+}
+
+.ui-overlay[data-state="closed"] {
+  animation: ui-fade-in 120ms ease-in reverse;
+}
+
+.ui-dialog-content[data-state="open"] {
+  animation: ui-pop-in 160ms ease-out;
+}
+
+.ui-dialog-content[data-state="closed"] {
+  animation: ui-pop-out 120ms ease-in;
+}
+
+.ui-select-content[data-state="open"] {
+  animation: ui-fade-in 100ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-overlay,
+  .ui-dialog-content,
+  .ui-select-content {
+    animation: none !important;
+  }
+}

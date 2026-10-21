@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import { Field, Select, TextArea } from '../ui/Field'
 import { Modal } from '../ui/Modal'
+import { Slider } from '../ui/Slider'
 import { TagInput } from '../ui/TagInput'
 import { memoryApi } from '../../services/memory'
 import type { Character, CharacterMemory, MemoryType } from '../../types/domain'
@@ -121,13 +122,11 @@ export function MemoryDialog({
         </Field>
 
         <Field label={`重要度 ${importance}`} hint="越高的记忆越容易被检索命中">
-          <input
-            type="range"
-            min={0}
-            max={100}
+          <Slider
             value={importance}
-            onChange={(e) => setImportance(Number(e.target.value))}
-            className="mt-2 w-full accent-stone-700"
+            onValueChange={setImportance}
+            aria-label="重要度"
+            className="mt-2"
           />
         </Field>
 

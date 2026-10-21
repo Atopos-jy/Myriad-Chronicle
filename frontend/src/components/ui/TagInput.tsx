@@ -5,6 +5,8 @@
 
 import { useState } from 'react'
 
+import { useFieldId } from './field-context'
+
 interface Props {
   value: string[]
   onChange: (next: string[]) => void
@@ -14,6 +16,7 @@ interface Props {
 
 export function TagInput({ value, onChange, placeholder, disabled }: Props) {
   const [draft, setDraft] = useState('')
+  const fieldId = useFieldId()
 
   const commit = () => {
     const text = draft.trim()
@@ -58,6 +61,7 @@ export function TagInput({ value, onChange, placeholder, disabled }: Props) {
         ))}
         {!disabled && (
           <input
+            id={fieldId}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {

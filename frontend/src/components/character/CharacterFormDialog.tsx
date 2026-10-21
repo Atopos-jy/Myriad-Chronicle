@@ -11,6 +11,7 @@ import { GoalEditor } from './GoalEditor'
 import { Button } from '../ui/Button'
 import { Field, Select, TextArea, TextInput } from '../ui/Field'
 import { Modal } from '../ui/Modal'
+import { Slider } from '../ui/Slider'
 import { TagInput } from '../ui/TagInput'
 import { charactersApi } from '../../services/characters'
 import type {
@@ -344,15 +345,11 @@ export function CharacterFormDialog({ open, worldId, character, onClose, onSaved
               />
             </Field>
             <Field label={`强度 ${form.emotion_state.intensity}`}>
-              <input
-                type="range"
-                min={0}
-                max={100}
+              <Slider
                 value={form.emotion_state.intensity}
-                onChange={(e) =>
-                  patch('emotion_state', { intensity: Number(e.target.value) })
-                }
-                className="mt-2 w-full accent-stone-700"
+                onValueChange={(intensity) => patch('emotion_state', { intensity })}
+                aria-label="情绪强度"
+                className="mt-2"
               />
             </Field>
             <Field label="持续时间">
@@ -379,15 +376,11 @@ export function CharacterFormDialog({ open, worldId, character, onClose, onSaved
           <SectionTitle title="运行时状态" hint="RUNTIME" />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={`生命值 ${form.runtime_state.health}`}>
-              <input
-                type="range"
-                min={0}
-                max={100}
+              <Slider
                 value={form.runtime_state.health}
-                onChange={(e) =>
-                  patch('runtime_state', { health: Number(e.target.value) })
-                }
-                className="mt-2 w-full accent-stone-700"
+                onValueChange={(health) => patch('runtime_state', { health })}
+                aria-label="生命值"
+                className="mt-2"
               />
             </Field>
             <Field label="当前地点">
