@@ -16,6 +16,16 @@
 - `@/` 指向 `frontend/src/`，新增跨目录源码导入优先使用 `@/`。
 - TypeScript 和 Vite 的路径别名配置须保持一致。
 
+## 前端 UI 组件
+
+- 交互原语统一用 Radix（`@radix-ui/react-*`），样式层集中在 `frontend/src/components/ui/`；页面层不直接使用无样式的 Radix 原语。
+- 现有封装：`Modal`（Dialog）、`Field` / `TextInput` / `TextArea` / `Select`（Label + Select）、`Slider`、`Tabs`、`Button`、`TagInput`、`Feedback`。
+- 封装保持简单受控 API：例如 `Select` 仍是 `options` + `value` + `onChange`，换底层实现时调用方无需改动。
+- Radix Select 不接受空字符串 value；空值语义（「全部」「未指定」）由 `Field.tsx` 内部哨兵值转换，对外依旧传 `''`。
+- 视觉沿用 stone 色系与圆角边框；弹层动效集中写在 `src/index.css` 的 `.ui-*` 规则里，并保留 `prefers-reduced-motion` 降级。
+- 新增交互优先复用现有封装；确需新原语时按同样方式封装后再使用。
+
+
 ## 工具入口
 
 - Node 开发依赖集中在 `frontend/package.json`，不另建根目录 npm 项目。
