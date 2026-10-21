@@ -24,6 +24,8 @@
 - Radix Select 不接受空字符串 value；空值语义（「全部」「未指定」）由 `Field.tsx` 内部哨兵值转换，对外依旧传 `''`。
 - 视觉沿用 stone 色系与圆角边框；弹层动效集中写在 `src/index.css` 的 `.ui-*` 规则里，并保留 `prefers-reduced-motion` 降级。
 - 新增交互优先复用现有封装；确需新原语时按同样方式封装后再使用。
+- 文本输入统一由 Radix Themes 的 TextField／TextArea 实现；按钮使用 Themes Button。项目源码不直接编写原生 input／textarea／select／button 标签。
+- 删除确认统一使用 ConfirmDialog（Radix Alert Dialog），通过 useConfirm 获取确认结果，不使用 window.confirm。
 
 
 ## 工具入口
