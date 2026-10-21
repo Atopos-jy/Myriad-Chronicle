@@ -31,3 +31,11 @@ Thumbs.db
 *.db-shm
 *.db-wal
 pgdata/
+
+# ---- 本地测试（不随代码提交） ----
+# 匹配任意层级的 tests / test 目录，例如 backend/tests/
+tests/
+test/
+
+# ---- 工具本地记忆（不随代码提交） ----
+.workbuddy/
