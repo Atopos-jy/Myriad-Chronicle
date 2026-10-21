@@ -1,14 +1,14 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
-import { RequireAuth } from './components/auth/RequireAuth'
-import { AppShell } from './layouts/AppShell'
-import { ChatPage } from './pages/ChatPage'
-import { LoginPage } from './pages/LoginPage'
-import { RegisterPage } from './pages/RegisterPage'
-import { WorldDetailPage } from './pages/WorldDetailPage'
-import { WorldsPage } from './pages/WorldsPage'
-import { useAuthStore } from './stores/useAuthStore'
+import { RequireAuth } from '@/components/auth/RequireAuth'
+import { AppShell } from '@/layouts/AppShell'
+import { ChatPage } from '@/pages/ChatPage'
+import { LoginPage } from '@/pages/LoginPage'
+import { RegisterPage } from '@/pages/RegisterPage'
+import { WorldDetailPage } from '@/pages/WorldDetailPage'
+import { WorldsPage } from '@/pages/WorldsPage'
+import { useAuthStore } from '@/stores/useAuthStore'
 
 function App() {
   const bootstrap = useAuthStore((s) => s.bootstrap)

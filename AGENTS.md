@@ -1,0 +1,24 @@
+# 仓库工程约定
+
+## 提交信息
+
+- 标题格式为 `type: 描述`，例如 `feat: 新增世界规则校验`、`fix: 修复角色状态更新`。
+- 不使用 scope 括号；使用半角冒号，冒号后一个空格，描述不能为空。
+- type 使用 `build`、`chore`、`ci`、`docs`、`feat`、`fix`、`perf`、`refactor`、`revert`、`style`、`test`。
+- 标题最多 100 字符；中文描述优先，可保留英文技术名词；正文按需填写。
+- Git 自动生成的 merge／revert 等信息遵循 commitlint 默认忽略规则。
+- 提交前必须通过 TypeScript 类型检查和现有 Oxlint 检查；提交信息由 commit-msg hook 校验。
+- 不擅自提交、推送或改写历史提交；这些操作需要用户明确要求。
+
+## 前端类型与导入
+
+- 保持 TypeScript `strict` 检查开启；不得通过 `any` 或关闭检查规避错误。
+- `@/` 指向 `frontend/src/`，新增跨目录源码导入优先使用 `@/`。
+- TypeScript 和 Vite 的路径别名配置须保持一致。
+
+## 工具入口
+
+- Node 开发依赖集中在 `frontend/package.json`，不另建根目录 npm 项目。
+- 在 frontend 安装依赖时，prepare 自动安装仓库根目录的 Husky hooks。
+- `typecheck` 检查前端源码和 Vite 配置，不生成构建产物；`check` 依次运行 typecheck 和 lint。
+- 提交信息规范以 `frontend/commitlint.config.mjs` 为可执行校验来源。
