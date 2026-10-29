@@ -375,8 +375,9 @@ export function WorldDetailPage() {
       </Tabs>
 
       {confirmationDialog}
-      {worldId && (
+      {worldId && formOpen && (
         <CharacterFormDialog
+          key={editing?.id ?? 'new'}
           open={formOpen}
           worldId={worldId}
           character={editing}
