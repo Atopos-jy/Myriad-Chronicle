@@ -1,0 +1,2 @@
+# Git hooks 在 Windows 检出时也保持 POSIX 换行。
+.husky/* text eol=lf
