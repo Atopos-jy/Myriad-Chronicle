@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user, get_owned_world
+from app.api.response import ApiResponse, ok
 from app.api.schemas.character import (
     BehaviorRulesIn,
     CharacterCreate,
@@ -91,12 +92,12 @@ def _upsert_child(session: Session, model, character_id: UUID, data: dict) -> No
         setattr(obj, field, value)
 
 
-@router.get("/worlds/{world_id}/characters", response_model=list[CharacterOut])
+@router.get("/worlds/{world_id}/characters", response_model=ApiResponse[list[CharacterOut]])
 def list_characters(
     world_id: UUID,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> list[CharacterOut]:
+) -> ApiResponse[list[CharacterOut]]:
     """某世界下的全部角色。"""
     get_owned_world(world_id, user, session)
     stmt = (
@@ -105,16 +106,16 @@ def list_characters(
         .options(*_EAGER)
         .order_by(Character.created_at.asc())
     )
-    return [_to_out(c) for c in session.scalars(stmt).all()]
+    return ok([_to_out(c) for c in session.scalars(stmt).all()])
 
 
-@router.post("/worlds/{world_id}/characters", response_model=CharacterOut, status_code=201)
+@router.post("/worlds/{world_id}/characters", response_model=ApiResponse[CharacterOut], status_code=201)
 def create_character(
     world_id: UUID,
     payload: CharacterCreate,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> CharacterOut:
+) -> ApiResponse[CharacterOut]:
     """创建角色：主表落库后 flush 取 id，再写各状态子表。"""
     get_owned_world(world_id, user, session)
 
@@ -149,26 +150,26 @@ def create_character(
 
     session.commit()
     session.refresh(character)
-    return _to_out(character)
+    return ok(_to_out(character), code=201)
 
 
-@router.get("/characters/{character_id}", response_model=CharacterOut)
+@router.get("/characters/{character_id}", response_model=ApiResponse[CharacterOut])
 def get_character(
     character_id: UUID,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> CharacterOut:
+) -> ApiResponse[CharacterOut]:
     """角色详情。"""
-    return _to_out(_get_character(session, character_id, user))
+    return ok(_to_out(_get_character(session, character_id, user)))
 
 
-@router.patch("/characters/{character_id}", response_model=CharacterOut)
+@router.patch("/characters/{character_id}", response_model=ApiResponse[CharacterOut])
 def update_character(
     character_id: UUID,
     payload: CharacterUpdate,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> CharacterOut:
+) -> ApiResponse[CharacterOut]:
     """更新角色。子表按对象整体覆盖；goals 走「先清后建」保证与表单一致。"""
     character = _get_character(session, character_id, user)
 
@@ -206,7 +207,7 @@ def update_character(
 
     session.commit()
     session.refresh(character)
-    return _to_out(character)
+    return ok(_to_out(character))
 
 
 @router.delete("/characters/{character_id}", status_code=204)

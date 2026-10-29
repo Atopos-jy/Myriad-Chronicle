@@ -152,7 +152,7 @@ async def run_character_action(
     world: World,
     event: str,
 ) -> CharacterActionOut:
-    """执行一次完整的角色决策编排。"""
+    """执行一次角色决策；只 flush，事务提交由行动或章节请求统一负责。"""
     memories = retrieve_memories(session, character.id)
     prompt = build_character_context(
         character,
@@ -196,5 +196,5 @@ async def run_character_action(
         raise CharacterActError(f"模型输出字段不合法：{exc}") from exc
 
     result.applied = _apply_result(session, character, result)
-    session.commit()
+    session.flush()
     return result

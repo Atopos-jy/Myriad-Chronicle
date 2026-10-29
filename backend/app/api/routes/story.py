@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_owned_world
+from app.api.response import ApiResponse, ok
 from app.api.schemas.story import (
     AdvanceRequest,
     AdvanceResult,
@@ -24,6 +25,7 @@ from app.models.story import Chapter
 from app.models.user import User
 from app.models.world import World
 from app.services.character_act_service import CharacterActError
+from app.services.execution_lock import WorldExecutionBusy, acquire_world_execution
 from app.services.story_service import StoryStateError, advance, submit_choice
 from app.services.world_check_service import EventRejected, check_event
 from app.storage.pg import get_session
@@ -42,12 +44,12 @@ def _get_chapter(
     return chapter, world
 
 
-@router.get("/worlds/{world_id}/chapters", response_model=list[ChapterOut])
+@router.get("/worlds/{world_id}/chapters", response_model=ApiResponse[list[ChapterOut]])
 def list_chapters(
     world_id: UUID,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> list[ChapterOut]:
+) -> ApiResponse[list[ChapterOut]]:
     """某世界的章节列表，按序号升序。"""
     get_owned_world(world_id, user, session)
     stmt = (
@@ -55,16 +57,16 @@ def list_chapters(
         .where(Chapter.world_id == world_id)
         .order_by(Chapter.chapter_index.asc())
     )
-    return [ChapterOut.model_validate(c) for c in session.scalars(stmt).all()]
+    return ok([ChapterOut.model_validate(c) for c in session.scalars(stmt).all()])
 
 
-@router.post("/worlds/{world_id}/chapters", response_model=ChapterOut, status_code=201)
+@router.post("/worlds/{world_id}/chapters", response_model=ApiResponse[ChapterOut], status_code=201)
 def create_chapter(
     world_id: UUID,
     payload: ChapterCreate,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> ChapterOut:
+) -> ApiResponse[ChapterOut]:
     """创建章节，初始状态为 IDLE。"""
     world = get_owned_world(world_id, user, session)
     chapter = Chapter(
@@ -77,16 +79,16 @@ def create_chapter(
     session.add(chapter)
     session.commit()
     session.refresh(chapter)
-    return ChapterOut.model_validate(chapter)
+    return ok(ChapterOut.model_validate(chapter), code=201)
 
 
-@router.post("/worlds/{world_id}/check", response_model=EventCheckResult)
+@router.post("/worlds/{world_id}/check", response_model=ApiResponse[EventCheckResult])
 async def check_world_event(
     world_id: UUID,
     payload: WorldCheckRequest,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> EventCheckResult:
+) -> ApiResponse[EventCheckResult]:
     """独立预校验：只判断事件能否成立，不推进章节、不创建事件。
 
     与 /advance 的区别：被拒时返回 200 + allowed=false，而不是 409。
@@ -106,20 +108,20 @@ async def check_world_event(
         )
 
     try:
-        return await check_event(session, world, payload.event, characters)
+        return ok(await check_event(session, world, payload.event, characters))
     except EventRejected as exc:
         # 审计记录已由独立 Session 提交，这里只回滚本请求内的其余变更
         session.rollback()
-        return exc.result
+        return ok(exc.result)
 
 
-@router.post("/chapters/{chapter_id}/advance", response_model=AdvanceResult)
+@router.post("/chapters/{chapter_id}/advance", response_model=ApiResponse[AdvanceResult])
 async def advance_chapter(
     chapter_id: UUID,
     payload: AdvanceRequest,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> AdvanceResult:
+) -> ApiResponse[AdvanceResult]:
     """自动推进章节。
 
     会真实调用 LLM：参与角色每个一次决策，所以耗时随角色数线性增长。
@@ -127,11 +129,16 @@ async def advance_chapter(
     """
     chapter, world = _get_chapter(session, chapter_id, user)
 
-    if chapter.state == "CHAPTER_END":
-        raise HTTPException(status_code=409, detail="本章已结束，请创建新章节")
-
     try:
-        return await advance(session, chapter, world, payload)
+        acquire_world_execution(session, world.id)
+        session.refresh(chapter)
+        session.refresh(world)
+        result = await advance(session, chapter, world, payload)
+        session.commit()
+        return ok(result)
+    except WorldExecutionBusy as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except EventRejected as exc:
         session.rollback()
         detail = exc.result.reason or "事件不符合世界规则"
@@ -145,19 +152,33 @@ async def advance_chapter(
         # 角色决策失败：回滚，避免留下半章数据
         session.rollback()
         raise HTTPException(status_code=502, detail=f"角色决策失败：{exc}") from exc
+    except Exception:
+        session.rollback()
+        raise
 
 
-@router.post("/chapters/{chapter_id}/choose", response_model=ChooseResult)
+@router.post("/chapters/{chapter_id}/choose", response_model=ApiResponse[ChooseResult])
 def choose(
     chapter_id: UUID,
     payload: ChooseRequest,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> ChooseResult:
+) -> ApiResponse[ChooseResult]:
     """提交用户选择，章节进入结算并结束。"""
     chapter, world = _get_chapter(session, chapter_id, user)
     try:
-        return submit_choice(session, chapter, world, payload.option_id)
+        acquire_world_execution(session, world.id)
+        session.refresh(chapter)
+        session.refresh(world)
+        result = submit_choice(session, chapter, world, payload.option_id)
+        session.commit()
+        return ok(result)
+    except WorldExecutionBusy as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except StoryStateError as exc:
         session.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except Exception:
+        session.rollback()
+        raise

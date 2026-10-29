@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, aliased
 
 from app.api.deps import get_current_user, get_owned_world
+from app.api.response import ApiResponse, ok
 from app.api.schemas.relationship import (
     RelationshipCreate,
     RelationshipOut,
@@ -64,12 +65,12 @@ def _out(rel: CharacterRelationship, from_name: str, to_name: str) -> Relationsh
     )
 
 
-@router.get("/worlds/{world_id}/relationships", response_model=list[RelationshipOut])
+@router.get("/worlds/{world_id}/relationships", response_model=ApiResponse[list[RelationshipOut]])
 def list_relationships(
     world_id: UUID,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> list[RelationshipOut]:
+) -> ApiResponse[list[RelationshipOut]]:
     """某世界下的全部关系，供前端关系图一次性渲染。"""
     get_owned_world(world_id, user, session)
     stmt = (
@@ -78,18 +79,18 @@ def list_relationships(
         .join(ToCharacter, ToCharacter.id == CharacterRelationship.to_character_id)
         .where(CharacterRelationship.world_id == world_id)
     )
-    return [_out(rel, from_name, to_name) for rel, from_name, to_name in session.execute(stmt)]
+    return ok([_out(rel, from_name, to_name) for rel, from_name, to_name in session.execute(stmt)])
 
 
 @router.post(
-    "/characters/{character_id}/relationships", response_model=RelationshipOut, status_code=201
+    "/characters/{character_id}/relationships", response_model=ApiResponse[RelationshipOut], status_code=201
 )
 def create_relationship(
     character_id: UUID,
     payload: RelationshipCreate,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> RelationshipOut:
+) -> ApiResponse[RelationshipOut]:
     """以 character_id 为关系主体，创建一条指向 to_character_id 的有向关系。"""
     source = _get_owned_character(session, character_id, user)
     target = _get_owned_character(session, payload.to_character_id, user)
@@ -111,16 +112,16 @@ def create_relationship(
     session.add(rel)
     session.commit()
     session.refresh(rel)
-    return _out(rel, source.name, target.name)
+    return ok(_out(rel, source.name, target.name), code=201)
 
 
-@router.patch("/relationships/{relationship_id}", response_model=RelationshipOut)
+@router.patch("/relationships/{relationship_id}", response_model=ApiResponse[RelationshipOut])
 def update_relationship(
     relationship_id: UUID,
     payload: RelationshipUpdate,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> RelationshipOut:
+) -> ApiResponse[RelationshipOut]:
     """局部更新关系。"""
     rel = _get_relationship(session, relationship_id, user)
     for field, value in payload.model_dump(exclude_unset=True).items():
@@ -129,7 +130,7 @@ def update_relationship(
     session.refresh(rel)
     from_name = session.get(Character, rel.from_character_id).name
     to_name = session.get(Character, rel.to_character_id).name
-    return _out(rel, from_name, to_name)
+    return ok(_out(rel, from_name, to_name))
 
 
 @router.delete("/relationships/{relationship_id}", status_code=204)

@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.api.response import ApiResponse, ok
 from app.api.schemas.auth import (
     LoginRequest,
     RegisterRequest,
@@ -29,10 +30,10 @@ def _issue(user: User) -> TokenResponse:
     )
 
 
-@router.post("/auth/register", response_model=TokenResponse, status_code=201)
+@router.post("/auth/register", response_model=ApiResponse[TokenResponse], status_code=201)
 def register(
     payload: RegisterRequest, session: Session = Depends(get_session)
-) -> TokenResponse:
+) -> ApiResponse[TokenResponse]:
     """注册新用户。邮箱统一转小写存储与比对。"""
     email = payload.email.strip().lower()
     if session.scalar(select(User).where(User.email == email)) is not None:
@@ -46,11 +47,11 @@ def register(
     session.add(user)
     session.commit()
     session.refresh(user)
-    return _issue(user)
+    return ok(_issue(user), code=201)
 
 
-@router.post("/auth/login", response_model=TokenResponse)
-def login(payload: LoginRequest, session: Session = Depends(get_session)) -> TokenResponse:
+@router.post("/auth/login", response_model=ApiResponse[TokenResponse])
+def login(payload: LoginRequest, session: Session = Depends(get_session)) -> ApiResponse[TokenResponse]:
     """登录。账号不存在与密码错误返回同一文案，避免被拿来枚举注册邮箱。"""
     email = payload.email.strip().lower()
     user = session.scalar(select(User).where(User.email == email))
@@ -58,10 +59,10 @@ def login(payload: LoginRequest, session: Session = Depends(get_session)) -> Tok
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="邮箱或密码错误"
         )
-    return _issue(user)
+    return ok(_issue(user))
 
 
-@router.get("/auth/me", response_model=UserOut)
-def read_me(user: User = Depends(get_current_user)) -> UserOut:
+@router.get("/auth/me", response_model=ApiResponse[UserOut])
+def read_me(user: User = Depends(get_current_user)) -> ApiResponse[UserOut]:
     """当前登录用户。前端刷新页面时用它恢复登录态。"""
-    return UserOut.model_validate(user)
+    return ok(UserOut.model_validate(user))

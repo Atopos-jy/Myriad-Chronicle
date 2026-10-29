@@ -6,13 +6,16 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user, get_owned_world
+from app.api.response import ApiResponse, ok
 from app.api.schemas.agent import CharacterActRequest, CharacterActionOut
 from app.models.character import Character
 from app.models.user import User
 from app.services.character_act_service import CharacterActError, run_character_action
+from app.services.execution_lock import WorldExecutionBusy, acquire_world_execution
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["agent"])
@@ -28,13 +31,13 @@ _EAGER = (
 )
 
 
-@router.post("/characters/{character_id}/act", response_model=CharacterActionOut)
+@router.post("/characters/{character_id}/act", response_model=ApiResponse[CharacterActionOut])
 async def act(
     character_id: UUID,
     payload: CharacterActRequest,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> CharacterActionOut:
+) -> ApiResponse[CharacterActionOut]:
     """让角色针对一个事件自主决策。
 
     会真实调用 LLM（数秒级），并在同一个事务里写回情绪 / 目标 / 记忆 / 运行时状态。
@@ -45,12 +48,28 @@ async def act(
     # 越权与不存在同样返回 404，避免泄露他人世界的存在性
     world = get_owned_world(character.world_id, user, session)
 
-    if character.status != "active":
-        raise HTTPException(status_code=409, detail="该角色当前不可行动")
-
     try:
-        return await run_character_action(session, character, world, payload.event)
+        acquire_world_execution(session, world.id)
+        session.refresh(world)
+        # 授权查询发生在取锁前；取锁后重新读取聚合，避免使用过期的角色状态。
+        character = session.scalar(
+            select(Character).where(Character.id == character_id)
+            .options(*_EAGER).execution_options(populate_existing=True)
+        )
+        if character is None:
+            raise HTTPException(status_code=404, detail="角色不存在")
+        if character.status != "active":
+            raise HTTPException(status_code=409, detail="该角色当前不可行动")
+        result = await run_character_action(session, character, world, payload.event)
+        session.commit()
+        return ok(result)
+    except WorldExecutionBusy as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except CharacterActError as exc:
         # 模型侧问题（不可用 / 输出不可解析），回滚避免半截写入
         session.rollback()
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception:
+        session.rollback()
+        raise

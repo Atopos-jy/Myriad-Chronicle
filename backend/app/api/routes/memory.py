@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_owned_world
+from app.api.response import ApiResponse, ok
 from app.api.schemas.memory import (
     MemoryCreate,
     MemoryOut,
@@ -44,7 +45,7 @@ def _get_owned_memory(session: Session, memory_id: UUID, user: User) -> Characte
     return memory
 
 
-@router.get("/worlds/{world_id}/memories", response_model=list[MemoryOut])
+@router.get("/worlds/{world_id}/memories", response_model=ApiResponse[list[MemoryOut]])
 def list_memories(
     world_id: UUID,
     character_id: UUID | None = Query(None, description="按角色筛选"),
@@ -53,7 +54,7 @@ def list_memories(
     limit: int = Query(100, ge=1, le=500),
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> list[MemoryOut]:
+) -> ApiResponse[list[MemoryOut]]:
     """某世界下的记忆。重要度优先，其次时间倒序。"""
     get_owned_world(world_id, user, session)
 
@@ -72,39 +73,39 @@ def list_memories(
     stmt = stmt.order_by(
         CharacterMemory.importance.desc(), CharacterMemory.created_at.desc()
     ).limit(limit)
-    return [MemoryOut.model_validate(m) for m in session.scalars(stmt).all()]
+    return ok([MemoryOut.model_validate(m) for m in session.scalars(stmt).all()])
 
 
-@router.post("/characters/{character_id}/memories", response_model=MemoryOut, status_code=201)
+@router.post("/characters/{character_id}/memories", response_model=ApiResponse[MemoryOut], status_code=201)
 def create_memory(
     character_id: UUID,
     payload: MemoryCreate,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> MemoryOut:
+) -> ApiResponse[MemoryOut]:
     """给角色新增一条记忆。"""
     character = _get_owned_character(session, character_id, user)
     memory = CharacterMemory(character_id=character.id, **payload.model_dump())
     session.add(memory)
     session.commit()
     session.refresh(memory)
-    return MemoryOut.model_validate(memory)
+    return ok(MemoryOut.model_validate(memory), code=201)
 
 
-@router.patch("/memories/{memory_id}", response_model=MemoryOut)
+@router.patch("/memories/{memory_id}", response_model=ApiResponse[MemoryOut])
 def update_memory(
     memory_id: UUID,
     payload: MemoryUpdate,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> MemoryOut:
+) -> ApiResponse[MemoryOut]:
     """更新记忆。"""
     memory = _get_owned_memory(session, memory_id, user)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(memory, field, value)
     session.commit()
     session.refresh(memory)
-    return MemoryOut.model_validate(memory)
+    return ok(MemoryOut.model_validate(memory))
 
 
 @router.delete("/memories/{memory_id}", status_code=204)
@@ -118,12 +119,12 @@ def delete_memory(
     session.commit()
 
 
-@router.get("/characters/{character_id}/runtime-state", response_model=RuntimeStateOut)
+@router.get("/characters/{character_id}/runtime-state", response_model=ApiResponse[RuntimeStateOut])
 def get_runtime_state(
     character_id: UUID,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> RuntimeStateOut:
+) -> ApiResponse[RuntimeStateOut]:
     """读取运行时状态。没有记录时懒创建一条默认值，避免前端处理 404。"""
     character = _get_owned_character(session, character_id, user)
     state = character.runtime_state
@@ -132,16 +133,16 @@ def get_runtime_state(
         session.add(state)
         session.commit()
         session.refresh(state)
-    return RuntimeStateOut.model_validate(state)
+    return ok(RuntimeStateOut.model_validate(state))
 
 
-@router.put("/characters/{character_id}/runtime-state", response_model=RuntimeStateOut)
+@router.put("/characters/{character_id}/runtime-state", response_model=ApiResponse[RuntimeStateOut])
 def upsert_runtime_state(
     character_id: UUID,
     payload: RuntimeStateIn,
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
-) -> RuntimeStateOut:
+) -> ApiResponse[RuntimeStateOut]:
     """写入运行时状态（覆盖式）。"""
     character = _get_owned_character(session, character_id, user)
     state = character.runtime_state
@@ -153,4 +154,4 @@ def upsert_runtime_state(
             setattr(state, field, value)
     session.commit()
     session.refresh(state)
-    return RuntimeStateOut.model_validate(state)
+    return ok(RuntimeStateOut.model_validate(state))

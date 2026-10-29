@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.response import ApiResponse, install_error_handlers, ok
 from app.api.routes import (
     agent_router,
     auth_router,
@@ -26,7 +27,16 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title=settings.APP_NAME, version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title=settings.APP_NAME,
+    version="0.1.0",
+    lifespan=lifespan,
+    responses={
+        code: {"model": ApiResponse[None]}
+        for code in (400, 401, 403, 404, 409, 422, 500, 502)
+    },
+)
+install_error_handlers(app)
 
 # 放行前端（Vite dev server）跨域调用
 app.add_middleware(
@@ -50,10 +60,10 @@ for router in (
     app.include_router(router, prefix=settings.API_PREFIX)
 
 
-@app.get("/api/health", tags=["health"])
-async def health() -> dict:
+@app.get("/api/health", tags=["health"], response_model=ApiResponse[dict[str, str]])
+async def health() -> ApiResponse[dict[str, str]]:
     """健康检查：不依赖 LLM，供探针与冒烟测试使用。"""
-    return {"status": "ok", "app": settings.APP_NAME}
+    return ok({"status": "ok", "app": settings.APP_NAME})
 
 
 def main() -> None:

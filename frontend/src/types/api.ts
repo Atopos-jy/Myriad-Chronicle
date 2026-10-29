@@ -3,6 +3,14 @@
  * 对应 backend/app/api/schemas/chat.py。
  */
 
+/** JSON 接口统一响应；SSE 和 204 响应不使用此结构。 */
+export interface ApiResponse<T> {
+  success: boolean
+  message: string
+  data: T | null
+  code?: number
+}
+
 export interface ChatRequest {
   message: string
   session_id: string

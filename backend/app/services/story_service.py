@@ -139,7 +139,7 @@ async def _run_characters(
 ) -> list[CharacterReactionOut]:
     """让每个参与角色依次对事件做出决策。
 
-    串行而非并发：character_act_service 内部会 commit，同一个 Session 不能并发使用。
+    串行而非并发：同一个 Session 不能并发使用，各角色写入共享章节事务。
     代价是 N 个角色就是 N 次模型调用，本章阶段可接受。
     """
     reactions: list[CharacterReactionOut] = []
@@ -281,6 +281,11 @@ def _current_participants(
     ids = requested or [
         uuid.UUID(str(x)) for x in chapter.context.get("participants", [])
     ]
+    if chapter.state != ChapterState.IDLE.value:
+        persisted = [uuid.UUID(str(x)) for x in chapter.context.get("participants", [])]
+        if requested and set(requested) != set(persisted):
+            raise StoryStateError("章节事件已创建，不能变更参与角色")
+        ids = persisted
     return _resolve_participants(session, world.id, ids)
 
 
@@ -296,10 +301,19 @@ async def advance(
     幂等入口：章节处在哪个状态，就从那里接着往下走。
     """
     transitions: list[str] = []
-    event: StoryEvent | None = None
-    reactions: list[CharacterReactionOut] = []
+    event_id = chapter.context.get("current_event_id")
+    event = session.get(StoryEvent, uuid.UUID(str(event_id))) if event_id else None
+    reactions = [
+        CharacterReactionOut.model_validate(item)
+        for item in chapter.context.get("reactions", [])
+    ]
 
-    characters = _current_participants(session, chapter, world, payload.participants)
+    # 成功后的重试只读取既有结果，不依赖参与角色此刻是否仍活跃。
+    characters = (
+        _current_participants(session, chapter, world, payload.participants)
+        if chapter.state not in {ChapterState.USER_CHOICE.value, ChapterState.CHAPTER_END.value}
+        else []
+    )
 
     # ① IDLE → EVENT_TRIGGER
     if chapter.state == ChapterState.IDLE.value:
@@ -364,7 +378,7 @@ async def advance(
         _transition(chapter, ChapterState.CHAPTER_END)
         transitions.append("STORY_RESOLUTION→CHAPTER_END")
 
-    session.commit()
+    session.flush()
     session.refresh(chapter)
 
     pending = chapter.context.get("pending_options", [])
@@ -382,6 +396,14 @@ def submit_choice(
     session: Session, chapter: Chapter, world: World, option_id: str
 ) -> ChooseResult:
     """提交用户选择：USER_CHOICE → STORY_RESOLUTION → CHAPTER_END。"""
+    previous = chapter.context.get("choice")
+    if chapter.state == ChapterState.CHAPTER_END.value and previous and previous.get("id") == option_id:
+        return ChooseResult(
+            chapter=_chapter_out(chapter),
+            choice=StoryOption.model_validate(previous),
+            effect=chapter.context.get("effect", {}),
+            transitions=[],
+        )
     if chapter.state != ChapterState.USER_CHOICE.value:
         raise StoryStateError(
             f"章节当前处于 {chapter.state}，没有等待中的选择"
@@ -410,7 +432,7 @@ def submit_choice(
     _close_chapter(session, chapter, world, option.label)
     _transition(chapter, ChapterState.CHAPTER_END)
 
-    session.commit()
+    session.flush()
     session.refresh(chapter)
 
     return ChooseResult(

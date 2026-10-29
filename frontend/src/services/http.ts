@@ -4,6 +4,7 @@
  */
 
 import { getToken } from '../utils/authToken'
+import type { ApiResponse } from '@/types/api'
 
 // 8000~8002 在本机不可用，本地开发默认走 8003（见 backend/.env 的 PORT）
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8003'
@@ -18,7 +19,7 @@ export function setUnauthorizedHandler(handler: () => void): void {
   onUnauthorized = handler
 }
 
-function authHeaders(): Record<string, string> {
+export function authHeaders(): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
@@ -36,11 +37,14 @@ export class ApiError extends Error {
   }
 }
 
-/** 取 FastAPI 的错误文案：优先读 {detail}，非 JSON 时退回原文。 */
+/** 优先读取统一错误文案，兼容网关返回的旧格式或纯文本。 */
 async function readError(res: Response): Promise<string> {
   const body = await res.text().catch(() => '')
   try {
     const parsed: unknown = JSON.parse(body)
+    if (parsed && typeof parsed === 'object' && 'message' in parsed && typeof parsed.message === 'string') {
+      return parsed.message
+    }
     if (parsed && typeof parsed === 'object' && 'detail' in parsed) {
       const detail = (parsed as { detail: unknown }).detail
       if (typeof detail === 'string') return detail
@@ -49,6 +53,22 @@ async function readError(res: Response): Promise<string> {
     // 非 JSON 响应，退回原文
   }
   return body || `请求失败（${res.status}）`
+}
+
+/** JSON 和 SSE 请求共用鉴权失效处理及错误解析。 */
+export async function responseError(res: Response): Promise<ApiError> {
+  if (res.status === 401) onUnauthorized?.()
+  return new ApiError(await readError(res), res.status)
+}
+
+function isApiResponse(value: unknown): value is ApiResponse<unknown> {
+  return (
+    typeof value === 'object' && value !== null &&
+    'success' in value && typeof value.success === 'boolean' &&
+    'message' in value && typeof value.message === 'string' &&
+    'data' in value &&
+    (!('code' in value) || typeof value.code === 'number')
+  )
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -64,14 +84,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!res.ok) {
-    // token 过期或被剔除：清空登录态，让守卫把用户送去登录页
-    if (res.status === 401) onUnauthorized?.()
-    throw new ApiError(await readError(res), res.status)
+    throw await responseError(res)
   }
 
   // 204 No Content 没有响应体，不能 json()
   if (res.status === 204) return undefined as T
-  return (await res.json()) as T
+  let payload: unknown
+  try {
+    payload = await res.json()
+  } catch {
+    throw new ApiError('接口响应格式不正确', res.status)
+  }
+  if (!isApiResponse(payload)) throw new ApiError('接口响应格式不正确', res.status)
+  if (!payload.success) {
+    if (payload.code === 401) onUnauthorized?.()
+    throw new ApiError(payload.message, payload.code ?? res.status)
+  }
+  // 业务 service 继续返回原有领域类型，响应外层只在此处处理。
+  return payload.data as T
 }
 
 export const http = {
