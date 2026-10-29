@@ -12,10 +12,11 @@ import json
 import threading
 from collections.abc import AsyncGenerator
 from typing import Any
+from uuid import UUID
+
+from agno.team import Team
 
 from app.agents.team import TEAM_NAME, build_team
-
-_team: Any | None = None
 
 # 需要透传的事件白名单：过滤掉逐 token 的噪音事件，避免刷爆前端
 _EMIT_EVENTS = {
@@ -31,12 +32,9 @@ _EMIT_EVENTS = {
 }
 
 
-def get_team() -> Any:
-    """懒加载 Team 单例，避免每次请求都重建模型连接。"""
-    global _team
-    if _team is None:
-        _team = build_team()
-    return _team
+def get_team() -> Team:
+    """每次请求独立构建 Team，避免共享可变的运行状态。"""
+    return build_team()
 
 
 def _to_payload(chunk: Any) -> dict:
@@ -53,7 +51,9 @@ def _to_payload(chunk: Any) -> dict:
     }
 
 
-async def stream_chat(message: str, session_id: str) -> AsyncGenerator[dict, None]:
+async def stream_chat(
+    message: str, session_id: str, *, user_id: UUID
+) -> AsyncGenerator[dict, None]:
     """把 Agno 的同步流式输出转换为 SSE 事件字典。"""
     try:
         team = get_team()
@@ -77,11 +77,15 @@ async def stream_chat(message: str, session_id: str) -> AsyncGenerator[dict, Non
 
     queue: asyncio.Queue[dict | None] = asyncio.Queue()
     loop = asyncio.get_running_loop()
+    # UUID 长度固定；客户端会话名即使相同，也只能访问当前用户的历史。
+    internal_session_id = f"{user_id}:{session_id}"
 
     def produce() -> None:
         """后台线程：跑同步流，把结构化分片投递回事件循环。"""
         try:
-            for chunk in team.run(message, stream=True, session_id=session_id):
+            for chunk in team.run(
+                message, stream=True, session_id=internal_session_id, user_id=str(user_id)
+            ):
                 payload = _to_payload(chunk)
                 # 放行条件：带文本，或属于白名单事件（工具/生命周期事件通常无文本）
                 if not payload["content"] and payload["event"] not in _EMIT_EVENTS:

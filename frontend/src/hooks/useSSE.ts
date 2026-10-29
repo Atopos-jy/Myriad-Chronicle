@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { authHeaders, responseError } from '@/services/http'
 
 export interface UseSSEOptions<T> {
   /** 收到一条完整 data: 帧（已 JSON.parse）时回调 */
@@ -56,13 +57,12 @@ export function useSSE<T>(options: UseSSEOptions<T>): UseSSEResult {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(body),
         signal: controller.signal,
       })
-      if (!res.ok || !res.body) {
-        throw new Error(`${res.status} ${res.statusText}`)
-      }
+      if (!res.ok) throw await responseError(res)
+      if (!res.body) throw new Error('未收到事件流')
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
@@ -74,13 +74,14 @@ export function useSSE<T>(options: UseSSEOptions<T>): UseSSEResult {
         buffer += decoder.decode(value, { stream: true })
 
         // SSE 事件帧以空行分隔；最后一段可能不完整，留在 buffer 里
-        const frames = buffer.split('\n\n')
+        const frames = buffer.split(/\r?\n\r?\n/)
         buffer = frames.pop() ?? ''
 
         for (const frame of frames) {
-          const dataLine = frame.split('\n').find((line) => line.startsWith('data:'))
-          if (!dataLine) continue // 忽略 : ping 之类的保活注释
-          optionsRef.current.onMessage(JSON.parse(dataLine.slice(5).trim()) as T)
+          const dataLines = frame.split(/\r?\n/).filter((line) => line.startsWith('data:'))
+          if (!dataLines.length) continue // 忽略 : ping 之类的保活注释
+          const data = dataLines.map((line) => line.slice(5).replace(/^ /, '')).join('\n')
+          optionsRef.current.onMessage(JSON.parse(data) as T)
         }
       }
     } catch (err) {
