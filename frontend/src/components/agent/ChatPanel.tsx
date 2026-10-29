@@ -1,9 +1,9 @@
 import { Button } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-import type { ChatMessage } from '../types/agent'
-import { TextInput } from '@/components/ui/Field'
+import type { ChatMessage } from '@/types/agent'
 
 interface Props {
   messages: ChatMessage[]

@@ -3,11 +3,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import { AppShell } from '@/layouts/AppShell'
-import { ChatPage } from '@/pages/ChatPage'
-import { LoginPage } from '@/pages/LoginPage'
-import { RegisterPage } from '@/pages/RegisterPage'
-import { WorldDetailPage } from '@/pages/WorldDetailPage'
-import { WorldsPage } from '@/pages/WorldsPage'
+import { ChatPage } from '@/pages/chat'
+import { LoginPage } from '@/pages/login'
+import { RegisterPage } from '@/pages/register'
+import { WorldDetailPage } from '@/pages/world-detail'
+import { WorldsPage } from '@/pages/worlds'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 function App() {

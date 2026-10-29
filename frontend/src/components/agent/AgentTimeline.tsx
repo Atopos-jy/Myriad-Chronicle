@@ -1,4 +1,4 @@
-import { useTimeline } from '../stores/selectors'
+import { useTimeline } from '@/stores/selectors'
 
 /** 日志面板：展示 SSE 事件流（逐 token 的 RunContent 已在 store 里合并）。 */
 export function AgentTimeline() {

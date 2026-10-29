@@ -144,3 +144,114 @@ body {
     animation: none !important;
   }
 }
+
+/* ---------------- 世界广场：发现页视觉 ----------------
+ * 参考稿为暖纸底 + 水墨 + 描金。这里只用 CSS 造氛围，不引入图片资源，
+ * 后续接入封面图时把 .world-cover 的背景换成图片即可。
+ */
+:root {
+  --ink-900: #2a241d;
+  --ink-700: #443c31;
+  --ink-500: #6f6552;
+  --ink-400: #938872;
+  --ink-200: #d9cdb8;
+  --paper: #f7f2e7;
+  --paper-deep: #efe4d1;
+  --paper-card: #fdfaf3;
+  --gold: #b18a52;
+  --gold-soft: #d8be92;
+}
+
+/* 纸纹：极淡的噪点叠在底色上，避免大面积纯色发死 */
+.paper-grain {
+  position: relative;
+  background-color: var(--paper);
+}
+
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+/* 横幅：日落金光 + 远山墨色，纯渐变叠出来 */
+.hero-ink {
+  background:
+    radial-gradient(70% 90% at 82% 12%, rgba(226, 186, 116, 0.55), transparent 62%),
+    radial-gradient(60% 70% at 18% 105%, rgba(96, 88, 74, 0.32), transparent 68%),
+    radial-gradient(45% 55% at 55% 110%, rgba(138, 122, 98, 0.28), transparent 70%),
+    linear-gradient(120deg, #f9f3e6 0%, #f2e8d5 42%, #e8d9c0 100%);
+}
+
+/* 远山剪影：一条压扁的椭圆弧，稍作层叠即可有山形 */
+.hero-ridge {
+  background: radial-gradient(
+    ellipse 60% 100% at 50% 130%,
+    rgba(74, 66, 55, 0.22) 0%,
+    rgba(74, 66, 55, 0.12) 45%,
+    transparent 70%
+  );
+}
+
+.ink-title {
+  letter-spacing: 0.06em;
+  color: var(--ink-900);
+}
+
+.ink-muted {
+  color: var(--ink-500);
+}
+
+/* 卡片悬停：轻微上浮 + 金线描边 */
+.world-card {
+  background-color: var(--paper-card);
+  border: 1px solid var(--ink-200);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.world-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-soft);
+  box-shadow: 0 12px 28px -18px rgba(74, 60, 38, 0.55);
+}
+
+/* 侧栏当前项：左侧金线 + 浅底 */
+.side-item-active {
+  background-color: rgba(177, 138, 82, 0.12);
+  color: var(--ink-900);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+/* 细分隔线，比 border 更贴合纸面 */
+.ink-rule {
+  border-color: color-mix(in srgb, var(--ink-200) 80%, transparent);
+}
+
+/* 横向滚动条收窄，避免打破卡片流的干净感 */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-200) transparent;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--ink-200);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-card:hover {
+    transform: none;
+  }
+}
+

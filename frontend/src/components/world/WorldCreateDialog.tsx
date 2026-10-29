@@ -2,19 +2,13 @@
 
 import { useState } from 'react'
 
-import { Button } from '../ui/Button'
-import { Field, Select, TextArea, TextInput } from '../ui/Field'
-import { Modal } from '../ui/Modal'
-import { TagInput } from '../ui/TagInput'
-import { worldsApi } from '../../services/worlds'
-import type { World, WorldCreateInput } from '../../types/domain'
-
-const GENRE_OPTIONS = [
-  { value: 'wuxia', label: '武侠' },
-  { value: 'scifi', label: '科幻' },
-  { value: 'fantasy', label: '奇幻' },
-  { value: 'history', label: '历史' },
-]
+import { Button } from '@/components/ui/Button'
+import { Field, Select, TextArea, TextInput } from '@/components/ui/Field'
+import { Modal } from '@/components/ui/Modal'
+import { TagInput } from '@/components/ui/TagInput'
+import { GENRE_OPTIONS } from '@/constants/world'
+import { worldsApi } from '@/services/worlds'
+import type { World, WorldCreateInput } from '@/types/domain'
 
 function emptyForm() {
   return {

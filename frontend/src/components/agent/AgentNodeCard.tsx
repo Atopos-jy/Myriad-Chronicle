@@ -1,4 +1,4 @@
-import type { AgentNode } from '../types/agent'
+import type { AgentNode } from '@/types/agent'
 
 interface Props {
   node: AgentNode

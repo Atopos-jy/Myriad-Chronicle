@@ -1,5 +1,6 @@
-import { useNodeList } from '../stores/selectors'
-import type { AgentNode } from '../types/agent'
+import { useNodeList } from '@/stores/selectors'
+import type { AgentNode } from '@/types/agent'
+
 import { AgentNodeCard } from './AgentNodeCard'
 
 /** 占位 Leader 节点：尚未收到任何事件时展示，保证画布不空。 */

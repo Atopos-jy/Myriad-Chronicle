@@ -1,8 +1,8 @@
-import { AgentTimeline } from '../components/AgentTimeline'
-import { AgentWorkflowCanvas } from '../components/AgentWorkflowCanvas'
-import { ChatPanel } from '../components/ChatPanel'
-import { useAgentStream } from '../hooks/useAgentStream'
-import { useMessages, useSessionId, useStreaming } from '../stores/selectors'
+import { AgentTimeline } from '@/components/agent/AgentTimeline'
+import { AgentWorkflowCanvas } from '@/components/agent/AgentWorkflowCanvas'
+import { ChatPanel } from '@/components/agent/ChatPanel'
+import { useAgentStream } from '@/hooks/useAgentStream'
+import { useMessages, useSessionId, useStreaming } from '@/stores/selectors'
 
 /** 对话页：Agent 工作流画布 + 对话面板 + 事件日志。 */
 export function ChatPage() {

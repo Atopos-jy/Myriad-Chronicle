@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 业务领域类型：与后端 app/api/schemas/{world,character,relationship}.py 对齐。
  * 字段命名沿用后端 snake_case，避免转换层产生不一致。
  */
@@ -156,12 +156,7 @@ export type RelationshipUpdateInput = Partial<
 
 // ---------------- 展示用常量 ----------------
 
-export const GENRE_LABEL: Record<string, string> = {
-  wuxia: '武侠',
-  scifi: '科幻',
-  fantasy: '奇幻',
-  history: '历史',
-}
+/** 题材标签、封面与推荐位等展示配置见 constants/world.ts。 */
 
 /** 角色状态取值（冻结方案 §5.1） */
 export const CHARACTER_STATUS_LABEL: Record<string, string> = {

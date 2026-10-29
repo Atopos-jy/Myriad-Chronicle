@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { AuthLayout } from '../components/auth/AuthLayout'
-import { Button } from '../components/ui/Button'
-import { Field, TextInput } from '../components/ui/Field'
-import { useAuthStore } from '../stores/useAuthStore'
+import { AuthLayout } from '@/components/auth/AuthLayout'
+import { Button } from '@/components/ui/Button'
+import { Field, TextInput } from '@/components/ui/Field'
+import { useAuthStore } from '@/stores/useAuthStore'
 
 export function LoginPage() {
   const navigate = useNavigate()

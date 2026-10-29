@@ -16,6 +16,14 @@
 - `@/` 指向 `frontend/src/`，新增跨目录源码导入优先使用 `@/`。
 - TypeScript 和 Vite 的路径别名配置须保持一致。
 
+## 前端目录结构
+
+- 一个页面一个目录：路由入口固定为 `frontend/src/pages/<page>/index.tsx`，如 `pages/worlds/`、`pages/world-detail/`。
+- 只被某个页面使用的组件放 `pages/<page>/components/`；跨页面复用才提升到 `src/components/<domain>/`（`ui`、`character`、`world`、`agent` 等）。
+- 静态展示配置放 `src/constants/`：题材名称与封面在 `world.ts`，导航与筛选在 `navigation.ts`；页面里不再内联这类常量。
+- 常量只描述结构与语义，样式和布局留在组件里；图标使用 `lucide-react` 组件，不手写 SVG 或方块拼图标。
+- 页面入口只持有状态与副作用，视觉分区拆成子组件；单个文件超过约 150 行就该考虑拆分。
+
 ## 前端 UI 组件
 
 - 交互原语统一用 Radix（`@radix-ui/react-*`），样式层集中在 `frontend/src/components/ui/`；页面层不直接使用无样式的 Radix 原语。
