@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 业务领域类型：与后端 app/api/schemas/{world,character,relationship}.py 对齐。
  * 字段命名沿用后端 snake_case，避免转换层产生不一致。
  */
@@ -264,3 +264,95 @@ export interface CharacterAction {
   violated_rules: string[]
   applied: Record<string, unknown>
 }
+
+// ---------------- 剧情与章节 ----------------
+
+/** 章节六状态，见 story.spec.md §3。 */
+export type ChapterState =
+  | 'IDLE'
+  | 'EVENT_TRIGGER'
+  | 'CHARACTER_INTERACTION'
+  | 'USER_CHOICE'
+  | 'STORY_RESOLUTION'
+  | 'CHAPTER_END'
+
+export const CHAPTER_STATE_LABEL: Record<ChapterState, string> = {
+  IDLE: '待机',
+  EVENT_TRIGGER: '事件触发',
+  CHARACTER_INTERACTION: '角色交互',
+  USER_CHOICE: '等待选择',
+  STORY_RESOLUTION: '剧情结算',
+  CHAPTER_END: '本章结束',
+}
+
+export interface Chapter {
+  id: string
+  world_id: string
+  chapter_index: number
+  title: string
+  state: ChapterState
+  summary: string
+  /** 状态机中间数据：reactions / pending_options / event_text 等 */
+  context: Record<string, unknown>
+  created_at: string
+  updated_at: string
+}
+
+/** 用户可选的行动选项。 */
+export interface StoryOption {
+  id: string
+  label: string
+  action: string
+}
+
+export interface StoryEvent {
+  id: string
+  chapter_id: string | null
+  type: string
+  trigger: Record<string, unknown>
+  participants: unknown[]
+  impact: Record<string, unknown>
+  result: Record<string, unknown>
+  created_at: string
+}
+
+/** 角色对事件的一次反应（精简版，完整版见 CharacterAction）。 */
+export interface CharacterReaction {
+  character_id: string
+  character_name: string
+  action: string
+  dialogue: string
+  reasoning: string
+}
+
+export interface ChapterCreateInput {
+  title?: string
+  chapter_index?: number
+}
+
+export interface AdvanceInput {
+  /** 只在 IDLE 阶段有意义，描述本章开场发生什么 */
+  event?: string
+  /** 留空则取世界上全部活跃角色 */
+  participants?: string[]
+  /** 是否在角色交互后停下来等用户选择 */
+  require_choice?: boolean
+}
+
+export interface AdvanceResult {
+  chapter: Chapter
+  event: StoryEvent | null
+  reactions: CharacterReaction[]
+  options: StoryOption[]
+  awaiting_choice: boolean
+  /** 形如 "IDLE→EVENT_TRIGGER" */
+  transitions: string[]
+}
+
+export interface ChooseResult {
+  chapter: Chapter
+  choice: StoryOption
+  effect: Record<string, unknown>
+  transitions: string[]
+}
+
