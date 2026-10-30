@@ -14,14 +14,18 @@ import { useConfirm } from '@/hooks/useConfirm'
 import { charactersApi } from '@/services/characters'
 import { memoryApi, type MemoryQuery } from '@/services/memory'
 import { relationshipsApi } from '@/services/relationships'
+import { storyApi } from '@/services/story'
 import { worldsApi } from '@/services/worlds'
-import type { Character, CharacterMemory, Relationship, World } from '@/types/domain'
+import type { Chapter, Character, CharacterMemory, Relationship, World } from '@/types/domain'
 
+import { ChapterCreateDialog } from './components/ChapterCreateDialog'
+import { ChapterPlayer } from './components/ChapterPlayer'
 import { CharacterTab } from './components/CharacterTab'
 import { RelationshipTab } from './components/RelationshipTab'
+import { StoryTab } from './components/StoryTab'
 import { WorldHeader } from './components/WorldHeader'
 
-type Tab = 'characters' | 'relations' | 'memories'
+type Tab = 'story' | 'characters' | 'relations' | 'memories'
 
 export function WorldDetailPage() {
   const { confirm, confirmationDialog } = useConfirm()
@@ -32,7 +36,11 @@ export function WorldDetailPage() {
   const [relationships, setRelationships] = useState<Relationship[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [tab, setTab] = useState<Tab>('characters')
+  const [tab, setTab] = useState<Tab>('story')
+
+  const [chapters, setChapters] = useState<Chapter[]>([])
+  const [chapterCreateOpen, setChapterCreateOpen] = useState(false)
+  const [openChapter, setOpenChapter] = useState<Chapter | null>(null)
 
   const [memories, setMemories] = useState<CharacterMemory[]>([])
   const [memoryQuery, setMemoryQuery] = useState<MemoryQuery>({})
@@ -52,14 +60,16 @@ export function WorldDetailPage() {
     setLoading(true)
     setError(null)
     try {
-      const [w, cs, rs] = await Promise.all([
+      const [w, cs, rs, chs] = await Promise.all([
         worldsApi.get(worldId),
         charactersApi.listByWorld(worldId),
         relationshipsApi.listByWorld(worldId),
+        storyApi.listChapters(worldId),
       ])
       setWorld(w)
       setCharacters(cs)
       setRelationships(rs)
+      setChapters(chs)
     } catch (e) {
       setError(e instanceof Error ? e.message : '加载世界详情失败')
     } finally {
@@ -164,6 +174,7 @@ export function WorldDetailPage() {
   if (!world) return null
 
   const tabs: Array<[Tab, string]> = [
+    ['story', `剧情 ${chapters.length}`],
     ['characters', `角色 ${characters.length}`],
     ['relations', `关系图 ${relationships.length}`],
     // 记忆是懒加载的，标签上不显示数量以免误导
@@ -194,7 +205,14 @@ export function WorldDetailPage() {
         </TabsList>
 
         <TabsContent value={tab} className="mt-6">
-          {tab === 'characters' ? (
+          {tab === 'story' ? (
+            <StoryTab
+              chapters={chapters}
+              characterCount={characters.length}
+              onCreate={() => setChapterCreateOpen(true)}
+              onOpen={setOpenChapter}
+            />
+          ) : tab === 'characters' ? (
             <CharacterTab
               characters={characters}
               onCreate={openCreateCharacter}
@@ -226,6 +244,29 @@ export function WorldDetailPage() {
       </Tabs>
 
       {confirmationDialog}
+      {worldId && (
+        <ChapterCreateDialog
+          open={chapterCreateOpen}
+          worldId={worldId}
+          chapters={chapters}
+          onClose={() => setChapterCreateOpen(false)}
+          onCreated={(chapter) => setChapters((prev) => [...prev, chapter])}
+        />
+      )}
+
+      {openChapter && (
+        <ChapterPlayer
+          chapter={openChapter}
+          activeCharacters={characters.filter((c) => c.status === 'active').length}
+          onClose={() => setOpenChapter(null)}
+          onChanged={(chapter) => {
+            // 播放器只回传当前章节；列表按 id 就地更新，避免整页重拉
+            setChapters((prev) => prev.map((c) => (c.id === chapter.id ? chapter : c)))
+            setOpenChapter(chapter)
+          }}
+        />
+      )}
+
       {worldId && formOpen && (
         <CharacterFormDialog
           key={editing?.id ?? 'new'}
