@@ -1,0 +1,16 @@
+import { useOutletContext } from 'react-router-dom'
+import type { Chapter, Character, Relationship, World } from '@/types/domain'
+
+export interface WorldWorkspaceContext {
+  world: World
+  characters: Character[]
+  relationships: Relationship[]
+  chapters: Chapter[]
+  loading: boolean
+  reload: () => Promise<void>
+}
+
+/** 由世界工作空间提供，子路由不重复建立世界运行上下文。 */
+export function useWorldWorkspace(): WorldWorkspaceContext {
+  return useOutletContext<WorldWorkspaceContext>()
+}
