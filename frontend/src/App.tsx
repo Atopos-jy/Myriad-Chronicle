@@ -3,11 +3,19 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import { AppShell } from '@/layouts/AppShell'
+import { CreatorShell } from '@/layouts/CreatorShell'
+import { WorldWorkspace } from '@/layouts/WorldWorkspace'
+import { MyWorldsPage } from '@/pages/worlds'
+import { ExplorePage } from '@/pages/explore'
+import { ObservatoryPage } from '@/pages/observatory'
+import { WorldCreatePage } from '@/pages/world-create'
+import { WorldCharactersPage } from '@/pages/world-characters'
+import { WorldEventsPage } from '@/pages/world-events'
+import { WorldSettingsPage } from '@/pages/world-settings'
+import { NotFoundPage } from '@/pages/not-found'
 import { ChatPage } from '@/pages/chat'
 import { LoginPage } from '@/pages/login'
 import { RegisterPage } from '@/pages/register'
-import { WorldDetailPage } from '@/pages/world-detail'
-import { WorldsPage } from '@/pages/worlds'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 function App() {
@@ -25,10 +33,20 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         <Route element={<RequireAuth />}>
-          <Route path="/" element={<AppShell />}>
-            <Route index element={<Navigate to="/worlds" replace />} />
-            <Route path="worlds" element={<WorldsPage />} />
-            <Route path="worlds/:worldId" element={<WorldDetailPage />} />
+          <Route element={<CreatorShell />}>
+            <Route path="/" element={<Navigate to="/worlds" replace />} />
+            <Route path="worlds" element={<MyWorldsPage />} />
+            <Route path="worlds/new" element={<WorldCreatePage />} />
+            <Route path="worlds/:worldId" element={<WorldWorkspace />}>
+              <Route index element={<ObservatoryPage />} />
+              <Route path="characters" element={<WorldCharactersPage />} />
+              <Route path="events" element={<WorldEventsPage />} />
+              <Route path="settings" element={<WorldSettingsPage />} />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          <Route element={<AppShell />}>
+            <Route path="explore" element={<ExplorePage />} />
             <Route path="chat" element={<ChatPage />} />
           </Route>
         </Route>

@@ -1,4 +1,4 @@
-/** 编辑推荐位：按题材直达筛选，内容运营位后续接入后端。 */
+/** 广场题材入口，公开内容运营位后续接入。 */
 
 import { Link } from 'react-router-dom'
 
@@ -15,7 +15,7 @@ export function CollectionRail() {
         {WORLD_COLLECTIONS.map((item) => (
           <Link
             key={item.genre}
-            to={`/worlds?genre=${item.genre}`}
+            to={`/explore?genre=${item.genre}`}
             className="world-card group relative flex h-28 items-end overflow-hidden rounded-lg"
           >
             <div className="absolute inset-0" style={{ background: item.cover }} />

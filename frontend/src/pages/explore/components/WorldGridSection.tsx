@@ -1,4 +1,4 @@
-/** 卡片流区块：标题行 + 加载 / 空态 / 网格三态。 */
+/** 广场卡片流：标题、加载、空态与网格。 */
 
 import { Button } from '@/components/ui/Button'
 import { Empty, Loading } from '@/components/ui/Feedback'

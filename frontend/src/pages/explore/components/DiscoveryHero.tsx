@@ -1,4 +1,4 @@
-/** 世界广场横幅：品牌标语 + 主行动按钮 + 两个新手引导卡。 */
+/** 世界广场横幅：品牌标语与创世入口。 */
 
 import { Button } from '@/components/ui/Button'
 
@@ -20,8 +20,8 @@ export function DiscoveryHero({ onCreate }: DiscoveryHeroProps) {
             都有<span className="text-[var(--gold)]">无限可能</span>
           </h1>
           <p className="mt-4 max-w-md text-sm leading-7 text-[var(--ink-500)]">
-            由 AI 驱动的互动小说世界。在这里，规则由你定义，角色自主演算，
-            命运在每一次选择中分岔。
+            由 AI 驱动的世界模拟平台。你定义规则，赋予众生人格，
+            故事将由世界留下的事件孕育而成。
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button
