@@ -14,9 +14,11 @@ interface Props {
   onChange: (next: string[]) => void
   placeholder?: string
   disabled?: boolean
+  /** 供调用方接入主题配色，例如深色表单 */
+  className?: string
 }
 
-export function TagInput({ value, onChange, placeholder, disabled }: Props) {
+export function TagInput({ value, onChange, placeholder, disabled, className = '' }: Props) {
   const [draft, setDraft] = useState('')
   const fieldId = useFieldId()
 
@@ -40,7 +42,7 @@ export function TagInput({ value, onChange, placeholder, disabled }: Props) {
     <div
       className={`rounded border border-stone-300 bg-white px-2 py-1.5 ${
         disabled ? 'bg-stone-100' : ''
-      }`}
+      } ${className}`}
     >
       <div className="flex flex-wrap gap-1.5">
         {value.map((tag) => (

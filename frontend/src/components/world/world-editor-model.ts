@@ -1,0 +1,79 @@
+import type { World, WorldCreateInput } from '@/types/domain'
+
+export interface WorldEditorForm {
+  name: string
+  description: string
+  genre: string
+  era: string
+  geography: string[]
+  culture: string
+  technologyLevel: string
+  powerType: string
+  powerLevel: string
+  deathRule: string
+  magicRule: string
+  socialRule: string
+  extraRules: Record<string, string>
+}
+
+export function worldEditorForm(world?: World): WorldEditorForm {
+  const power = world?.setting.power_system
+  return {
+    name: world?.name ?? '',
+    description: world?.description ?? '',
+    genre: world?.genre ?? 'wuxia',
+    era: world?.setting.era ?? '',
+    geography: [...(world?.setting.geography ?? [])],
+    culture: world?.setting.culture ?? '',
+    technologyLevel: world?.setting.technology_level ?? '',
+    powerType: typeof power?.type === 'string' ? power.type : '',
+    powerLevel: typeof power?.level === 'number' ? String(power.level) : '',
+    deathRule: world?.rules.death_rule ?? '',
+    magicRule: world?.rules.magic_rule ?? '',
+    socialRule: world?.rules.social_rule ?? '',
+    extraRules: Object.fromEntries(Object.entries(world?.rules ?? {}).filter(([key]) => !['death_rule', 'magic_rule', 'social_rule'].includes(key))),
+  }
+}
+
+export function validateWorldEditor(form: WorldEditorForm): string | null {
+  if (!form.name.trim()) return '请填写世界名称'
+  if (form.name.trim().length > 120) return '世界名称不能超过 120 个字符'
+  if (form.powerLevel.trim() && (!Number.isFinite(Number(form.powerLevel)) || Number(form.powerLevel) < 0)) {
+    return '力量境界数须为有效的非负数字'
+  }
+  return null
+}
+
+export function worldEditorInput(form: WorldEditorForm, world?: World): WorldCreateInput {
+  const rules = { ...world?.rules, ...form.extraRules }
+  const editableRules = {
+    death_rule: form.deathRule,
+    magic_rule: form.magicRule,
+    social_rule: form.socialRule,
+  }
+  for (const [key, value] of Object.entries(editableRules)) {
+    if (value.trim()) rules[key] = value.trim()
+    else delete rules[key]
+  }
+
+  // PATCH 替换整个设定对象；合并原值以保留未开放编辑的扩展字段。
+  const power = { ...world?.setting.power_system }
+  const initial = worldEditorForm(world)
+  if (!world || form.powerType !== initial.powerType) power.type = form.powerType.trim()
+  if (!world || form.powerLevel !== initial.powerLevel) power.level = Number(form.powerLevel) || 0
+
+  return {
+    name: form.name.trim(),
+    description: form.description.trim(),
+    genre: form.genre,
+    setting: {
+      ...world?.setting,
+      era: form.era.trim(),
+      geography: form.geography,
+      culture: form.culture.trim(),
+      technology_level: form.technologyLevel.trim(),
+      power_system: power,
+    },
+    rules,
+  }
+}
