@@ -24,6 +24,17 @@
 - 常量只描述结构与语义，样式和布局留在组件里；图标使用 `lucide-react` 组件，不手写 SVG 或方块拼图标。
 - 页面入口只持有状态与副作用，视觉分区拆成子组件；单个文件超过约 150 行就该考虑拆分。
 
+## 前端样式
+
+- 样式一律用 Tailwind 工具类直接写在 JSX 的 `className` 上；不新增 `.css`、`.scss`、`.less`、CSS Modules 等独立样式文件。
+- 唯一例外是 `frontend/src/index.css`：只允许放全局设计变量（`--ink-*`、`--paper*`、`--gold*`）、`@layer` 声明顺序、Radix 弹层动效与纸纹这类无法用工具类表达的全局规则。页面与组件不得 import 其他 CSS 文件。
+- 引用设计变量用 Tailwind 任意值语法，例如 `text-[var(--ink-700)]`、`border-[var(--ink-200)]`，不要为此另写类名。
+- 禁止用 `style` 传静态样式；只有运行时才确定的值（封面渐变、进度条宽度、图谱坐标）才允许 `style`。
+- 条件样式靠拼接 className（模板字符串或数组 join），不要拼 style 对象；同一元素的多组类名保持可读，超过三行就抽成局部常量。
+- 不写 `<style>` 标签，也不在组件内注入 CSS 字符串。
+- 确需复用一组样式时，抽成组件或 `className` 常量，而不是新建样式表。
+- 注意 `index.css` 顶部有少量**无层级**规则（`.ui-button` 的 `gap` / `min-height`、`.ui-text-input` 的 `height` 等）。无层级样式优先于 Tailwind 的 `utilities` 层，需要覆盖这些属性时用 `!` 后缀，例如 `gap-2.5!`、`min-h-[42px]!`。
+
 ## 前端 UI 组件
 
 - 交互原语统一用 Radix（`@radix-ui/react-*`），样式层集中在 `frontend/src/components/ui/`；页面层不直接使用无样式的 Radix 原语。
