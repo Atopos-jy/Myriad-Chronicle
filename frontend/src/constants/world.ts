@@ -7,6 +7,12 @@
 
 export type Genre = 'wuxia' | 'scifi' | 'fantasy' | 'history'
 
+/** 主神视角场景是题材意象，不代表实际世界地理。 */
+export const WORLD_SCENERY = { city: '/images/ink-city.webp', mountain: '/images/ink-mountains.webp' }
+export function worldScenery(genre: string): string {
+  return genre === 'history' ? WORLD_SCENERY.city : WORLD_SCENERY.mountain
+}
+
 /** 题材中文名：列表卡片、详情页、下拉共用 */
 export const GENRE_LABEL: Record<Genre, string> = {
   wuxia: '武侠',

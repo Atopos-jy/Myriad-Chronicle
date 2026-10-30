@@ -5,7 +5,7 @@
  * 样式由 AppShell 决定，这样换视觉不用动这里。
  */
 
-import { Clock, Flame, Sparkles, type LucideIcon } from 'lucide-react'
+import { BookOpen, Clock, Compass, Flame, History, Layers3, ScrollText, Settings2, Sparkles, Users, type LucideIcon } from 'lucide-react'
 
 import type { Genre } from './world'
 
@@ -15,11 +15,25 @@ export type NavItem =
   | { label: string; soon: true }
 
 export const MAIN_NAV: NavItem[] = [
-  { to: '/worlds', label: '世界广场' },
-  { to: '/chat', label: 'Agent 对话' },
-  { label: '创作工作台', soon: true },
-  { label: '角色图鉴', soon: true },
-  { label: '社区', soon: true },
+  { to: '/worlds', label: '我的世界' },
+  { to: '/explore', label: '世界广场' },
+  { to: '/worlds/new', label: '创世殿' },
+]
+
+export const CREATOR_NAV = [
+  { to: '/explore', label: '诸天万界' },
+  { to: '/worlds', label: '我的世界' },
+  { to: '/worlds/new', label: '创世殿' },
+]
+
+export const WORLD_WORKSPACE_NAV: Array<{ label: string; segment: string; icon: LucideIcon; soon?: boolean }> = [
+  { label: '观天台', segment: '', icon: Compass },
+  { label: '众生谱', segment: 'characters', icon: Users },
+  { label: '天机录', segment: 'events', icon: ScrollText },
+  { label: '势力格局', segment: 'factions', icon: Layers3, soon: true },
+  { label: '命运长河', segment: 'timeline', icon: History, soon: true },
+  { label: '万象史书', segment: 'chronicles', icon: BookOpen, soon: true },
+  { label: '世界设定', segment: 'settings', icon: Settings2 },
 ]
 
 export interface DiscoverSort {

@@ -1,0 +1,274 @@
+﻿/**
+ * 造境主题（墨色底 + 暖金描边）的共享样式串。
+ *
+ * 只放 className，不新建样式表；这些串在多个页面重复出现，集中在此避免复制。
+ *
+ * 注意两件事：
+ * 1. index.css 里 `.ui-button`、`.ui-text-input` 是**无层级**规则，优先级高于
+ *    Tailwind 的 utilities 层，覆盖它们的 `gap` / `min-height` / `height` 时要加 `!`。
+ * 2. 原 CSS 的 `@media (max-width: …)` 用 `max-[…]:` 前缀表达，语义保持一致。
+ */
+
+/** 小字标签：带一条短横线的前置装饰 */
+export const CREATOR_EYEBROW =
+  'flex items-center gap-2.5 font-serif text-[10px] tracking-[2.5px] text-[#d9b783] ' +
+  '[&>span]:h-px [&>span]:w-6 [&>span]:bg-current'
+
+/** 方形图标按钮 */
+export const CREATOR_ICON_BUTTON =
+  'inline-flex shrink-0 items-center justify-center rounded bg-transparent text-inherit ' +
+  'min-w-9! min-h-9! p-1.5! ' +
+  'hover:bg-[#dac09113] hover:text-[#f7dfb6]'
+
+/** 描边按钮 */
+export const CREATOR_OUTLINE_BUTTON =
+  'inline-flex items-center justify-center gap-[9px]! min-h-10! rounded-[3px] ' +
+  'border border-[#b2925e69] bg-[#c9a16e0a] px-[17px]! py-[9px]! text-xs text-[#dbc197] ' +
+  'hover:border-[#c9a16e] hover:bg-[#c9a16e19]'
+
+/** 暖金主按钮（不带外边距，由调用方按位置补） */
+export const CREATOR_GOLD_BUTTON =
+  'inline-flex items-center justify-center gap-4! min-h-11! rounded-[3px] ' +
+  'border border-[#eccf9b] px-6! py-[11px]! text-[13px] tracking-[2px] text-[#332514] ' +
+  'bg-[linear-gradient(110deg,#e9c898,#f1ddb8_50%,#d8af78)] shadow-[0_0_22px_#b7813e20] ' +
+  'hover:brightness-[1.08]'
+
+/** 居中的空态占位 */
+export const CREATOR_EMPTY =
+  'col-span-full flex min-h-60 flex-col items-center justify-center gap-5 p-8 text-center text-[#bcc2ba]'
+
+/** 顶部错误条 */
+export const CREATOR_ERROR =
+  'mb-5 flex items-center justify-between gap-4 border border-[#aa6a575b] p-4 ' +
+  'text-[13px] text-[#e2b8a4] [&_button]:underline'
+
+/** 搜索框外壳（内含 unstyled TextInput） */
+export const CREATOR_SEARCH =
+  'flex w-[260px] items-center gap-2.5 rounded-[3px] border border-[#60727356] ' +
+  'bg-[#ffffff04] px-[13px] py-2.5 text-[#9ba5a4]'
+
+/** 搜索框里的输入框，需要抹掉控件自带样式 */
+export const CREATOR_SEARCH_INPUT =
+  'min-w-0 flex-1 border-0! bg-transparent! text-xs! text-[#e7dfcf]'
+
+/** 无边框下拉（题材筛选等） */
+export const CREATOR_SELECT =
+  'flex items-center justify-between gap-6! min-h-10! border-0! bg-transparent! ' +
+  'px-1! py-2! text-xs! text-[#c1bcaf]'
+
+/** 面板底部的跳转链接 */
+export const CREATOR_PANEL_LINK =
+  'mt-5 flex items-center justify-between border-t border-[#b1946330] pt-3.5 ' +
+  'text-[11px] text-[#d7bc90]'
+
+/** 卡片里的行内删除按钮 */
+export const CREATOR_DELETE_LINK =
+  'min-h-8! p-1! text-[10px] text-[#a9b0aa] hover:text-[#e3a592]'
+
+// ---------------- 外壳 ----------------
+
+/**
+ * 外壳根节点：底色与正文色。
+ *
+ * 只保留按钮与焦点环两条后代规则 —— 链接的 `color: inherit` 与
+ * `text-decoration: inherit` 已由 Tailwind Preflight 在 base 层提供，
+ * 这里再写一遍反而会盖掉各链接自己的颜色。
+ */
+export const CREATOR_SHELL =
+  'min-h-screen bg-[#0c1418] text-[#e7dfcf] ' +
+  '[&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed ' +
+  '[&_:is(a,button,input):focus-visible]:outline-2 ' +
+  '[&_:is(a,button,input):focus-visible]:outline-offset-4 ' +
+  '[&_:is(a,button,input):focus-visible]:outline-[#d9b783]'
+
+/** 跳到主要内容的无障碍链接：平时移出视口，聚焦时落下 */
+export const CREATOR_SKIP =
+  'fixed -top-[60px] left-5 z-100 bg-[#0c1418] px-[18px] py-2.5 focus:top-2.5'
+
+export const CREATOR_HEADER =
+  'flex h-[76px] items-center gap-16 border-b border-[#c9a66e38] bg-[#0c1418f5] px-[4%] ' +
+  'max-[1100px]:gap-[30px] ' +
+  'max-[760px]:h-auto max-[760px]:min-h-[70px] max-[760px]:flex-wrap max-[760px]:gap-0 ' +
+  'max-[760px]:px-5 max-[760px]:pt-4'
+
+/** 品牌标识：竖排印章 + 小号英文副标题 */
+export const CREATOR_BRAND =
+  'flex shrink-0 items-center gap-3 text-[#d9b783] ' +
+  '[&>span]:text-[28px] [&>span]:leading-none [&>span]:font-semibold [&>span]:tracking-[5px] ' +
+  '[&>span]:text-[#f0e6d3] ' +
+  '[&>small]:mt-2 [&>small]:block [&>small]:text-[8px] [&>small]:font-normal ' +
+  '[&>small]:tracking-[2.2px] [&>small]:text-[#a5977b] ' +
+  '[&>i]:not-italic [&>i]:rounded-[2px] [&>i]:border [&>i]:border-[#9b4837] [&>i]:p-[3px] ' +
+  '[&>i]:text-[9px] [&>i]:text-[#cf8a6f] [&>i]:[writing-mode:vertical-rl] ' +
+  'max-[760px]:[&>span]:text-[25px] max-[760px]:[&>small]:text-[7px]'
+
+/** 主导航：选中项下方一条金色渐变线 */
+export const CREATOR_NAV_LIST =
+  'flex self-stretch gap-9 max-[1100px]:gap-6 ' +
+  'max-[760px]:order-3 max-[760px]:h-12 max-[760px]:w-full ' +
+  'max-[760px]:justify-center max-[760px]:gap-9 ' +
+  '[&_a]:relative [&_a]:flex [&_a]:items-center [&_a]:text-sm [&_a]:tracking-[2px] ' +
+  '[&_a]:text-[#b8b6ac] [&_a:hover]:text-[#f3dfba] [&_a[aria-current]]:text-[#f3dfba] ' +
+  "[&_a[aria-current]::after]:absolute [&_a[aria-current]::after]:inset-x-0 " +
+  "[&_a[aria-current]::after]:bottom-0 [&_a[aria-current]::after]:h-0.5 " +
+  "[&_a[aria-current]::after]:bg-[linear-gradient(90deg,transparent,#ddbb84,transparent)] " +
+  "max-[760px]:[&_a]:text-xs"
+
+export const CREATOR_ACCOUNT =
+  'ml-auto flex items-center gap-3.5 text-xs text-[#b5ac9d] ' +
+  'max-[1100px]:[&>span:first-child]:hidden max-[760px]:gap-1'
+
+export const CREATOR_AVATAR =
+  'grid size-[33px] place-items-center rounded-full border border-[#c3a16a80] ' +
+  'bg-[#b4996512] text-[#d9b783]'
+
+// ---------------- 世界工作空间 ----------------
+
+export const WORKSPACE_HEADER =
+  'flex min-h-20 items-center gap-5 border-b border-[#c9a66e38] bg-[#101b20] px-7 py-3 ' +
+  'max-[760px]:min-h-[85px] max-[760px]:flex-wrap max-[760px]:gap-2 max-[760px]:px-[15px]'
+
+export const WORKSPACE_IDENTITY =
+  '[&>span]:text-[9px] [&>span]:tracking-[3px] [&>span]:text-[#b4a382] ' +
+  '[&_h1]:m-0 [&_h1]:mt-1 [&_h1]:text-2xl [&_h1]:font-normal [&_h1]:tracking-[3px] ' +
+  'max-[760px]:[&>span]:text-[8px] max-[760px]:[&>span]:tracking-[1px] ' +
+  'max-[760px]:[&_h1]:text-xl'
+
+export const WORKSPACE_CLOCK =
+  'ml-auto flex items-center gap-5 text-xs text-[#d8c6a6] ' +
+  '[&>span]:rounded-[3px] [&>span]:border [&>span]:border-[#c9a66e38] [&>span]:px-2.5 ' +
+  '[&>span]:py-[5px] [&>span]:text-[10px] [&>span]:text-[#b9c1ad] [&>p]:m-0 ' +
+  'max-[760px]:flex-col max-[760px]:items-end max-[760px]:gap-1 max-[760px]:text-[10px] ' +
+  'max-[760px]:[&>span]:px-1.5 max-[760px]:[&>span]:py-0.5 max-[760px]:[&>span]:text-[8px]'
+
+export const WORKSPACE_BODY =
+  'grid min-h-[calc(100dvh-156px)] grid-cols-[182px_minmax(0,1fr)] ' +
+  'max-[1100px]:grid-cols-[150px_minmax(0,1fr)] ' +
+  'max-[760px]:flex max-[760px]:min-h-0 max-[760px]:flex-col'
+
+/**
+ * 侧栏导航项。未开放项（span）与可用项（a）共用外观，
+ * `[&>a.active]` 对应 NavLink 自动加的 active 类。
+ */
+export const WORKSPACE_SIDEBAR =
+  'flex flex-col gap-1.5 border-r border-[#c9a66e38] bg-[#101a1f] px-3 pt-[26px] pb-5 ' +
+  '[&>p]:mx-2.5 [&>p]:mt-0 [&>p]:mb-4 [&>p]:text-[10px] [&>p]:tracking-[2px] [&>p]:text-[#8e9a95] ' +
+  'max-[1100px]:px-[7px] ' +
+  'max-[760px]:flex-row max-[760px]:gap-1 max-[760px]:overflow-x-auto ' +
+  'max-[760px]:border-r-0 max-[760px]:border-b max-[760px]:border-[#c9a66e38] ' +
+  'max-[760px]:px-2.5 max-[760px]:py-1.5 max-[760px]:[&>p]:hidden'
+
+/** 侧栏里的链接项与待开放项 */
+export const WORKSPACE_NAV_ITEM =
+  'flex min-h-12 items-center gap-3 rounded-[3px] border border-transparent px-3 py-2.5 ' +
+  'text-xs tracking-[1px] text-[#b3bcb4] ' +
+  'hover:bg-[#b5945815] hover:text-[#ead2a5] ' +
+  '[&.active]:border-[#b5945859] [&.active]:bg-[#b5945823] [&.active]:text-[#e4c697] ' +
+  'max-[1100px]:gap-[9px] max-[1100px]:px-[9px] max-[1100px]:py-2.5 max-[1100px]:text-[11px] ' +
+  'max-[760px]:min-h-16 max-[760px]:min-w-[68px] max-[760px]:flex-col ' +
+  'max-[760px]:justify-center max-[760px]:gap-[5px] max-[760px]:whitespace-nowrap ' +
+  'max-[760px]:px-2.5 max-[760px]:text-[10px]'
+
+/** 待开放项：更淡的颜色与末尾小字 */
+export const WORKSPACE_NAV_SOON =
+  `${WORKSPACE_NAV_ITEM} cursor-default text-[#858f8b] ` +
+  'max-[1100px]:flex-wrap ' +
+  '[&>small]:ml-auto [&>small]:text-[8px] [&>small]:whitespace-nowrap [&>small]:tracking-normal ' +
+  '[&>small]:text-[#89938a] ' +
+  'max-[760px]:relative max-[760px]:[&>small]:m-0 max-[760px]:[&>small]:text-[7px]'
+
+export const WORKSPACE_SIDEBAR_FOOTER =
+  'mt-auto px-[15px] pt-[35px] text-[11px] leading-[2.2] tracking-[4px] text-[#a3916f] ' +
+  'max-[760px]:hidden'
+
+export const WORKSPACE_MAIN = 'min-w-0 bg-[#0c151a]'
+
+// ---------------- 工作空间内的普通内容页（天机录等） ----------------
+
+export const WORKSPACE_PAGE = 'px-[clamp(20px,4vw,62px)] py-9 max-[760px]:px-5 max-[760px]:py-[27px]'
+
+export const WORKSPACE_PAGE_HEADING =
+  'mb-[26px] [&_h2]:my-2.5 [&_h2]:text-[30px] [&_h2]:font-normal [&_h2]:tracking-[5px] ' +
+  '[&_h2]:text-[#eadbc2] [&>p:last-child]:text-xs [&>p:last-child]:leading-[1.9] ' +
+  '[&>p:last-child]:text-[#a1aca6] max-[760px]:[&_h2]:text-[26px]'
+
+export const WORKSPACE_SOURCE_NOTE =
+  'rounded-[3px] border border-[#c4a16a35] bg-[#c4a16a09] px-4 py-[13px] ' +
+  'text-[11px] leading-[1.9] text-[#baae96]'
+
+export const WORKSPACE_EVENT_FILTERS =
+  'my-6 flex items-center gap-[25px] ' +
+  '[&>span]:ml-auto [&>span]:text-[11px] [&>span]:text-[#99a29c] ' +
+  'max-[760px]:flex-wrap max-[760px]:gap-3 max-[760px]:[&_.creator-search]:w-full ' +
+  'max-[760px]:[&>span]:text-[10px]'
+
+export const WORKSPACE_EVENT_LIST =
+  'm-0 list-none p-0 ' +
+  '[&>li]:flex [&>li]:items-start [&>li]:gap-5 [&>li]:border-t [&>li]:border-[#c9a66e38] ' +
+  '[&>li]:py-[26px] ' +
+  '[&_li>div]:min-w-0 [&_li>div]:flex-1 ' +
+  '[&_small]:text-[10px] [&_small]:text-[#a79d88] ' +
+  '[&_h3]:my-2 [&_h3]:text-[17px] [&_h3]:font-normal [&_h3]:tracking-[2px] [&_h3]:text-[#e0cfb0] ' +
+  '[&_p]:text-[13px] [&_p]:leading-[1.9] [&_p]:text-[#b2bcb5] [&_p]:wrap-anywhere ' +
+  'max-[760px]:[&>li]:flex-wrap max-[760px]:[&>li]:gap-3 ' +
+  'max-[760px]:[&_li>div]:flex-[0_0_calc(100%-58px)] ' +
+  'max-[760px]:[&_.creator-outline-button]:mt-0 max-[760px]:[&_.creator-outline-button]:ml-[50px]'
+
+export const WORKSPACE_EVENT_MARKER =
+  'grid size-[38px] shrink-0 place-items-center rounded-full border border-[#c9a66e38] ' +
+  'text-[#d0b17c]'
+
+// ---------------- 造境表单 ----------------
+
+export const EDITOR_PAGE =
+  'mx-auto max-w-[1440px] px-[6%] pt-9 pb-16 text-[#e7dfcf] max-[600px]:px-4 max-[600px]:pt-6 ' +
+  'max-[600px]:pb-10'
+
+export const EDITOR_HEADING =
+  'mb-7 [&_h1]:my-3 [&_h1]:text-[34px] [&_h1]:font-medium [&_h1]:tracking-[6px] ' +
+  '[&_h1]:text-[#f0e6d3] [&>p:last-child]:text-[13px] [&>p:last-child]:leading-[1.9] ' +
+  '[&>p:last-child]:text-[#9ba5a4] [&>p:last-child]:wrap-anywhere ' +
+  'max-[600px]:[&_h1]:text-[28px]'
+
+export const EDITOR_BACK =
+  'mb-7 inline-flex items-center gap-2 text-xs text-[#b8b6ac]'
+
+export const EDITOR_FORM =
+  'min-w-0 rounded-[5px] border border-[#c9a66e38] bg-[#111c21] p-[26px] max-[600px]:p-4 ' +
+  '[&_fieldset]:m-0 [&_fieldset]:min-w-0 [&_fieldset]:border-0 [&_fieldset]:p-0 ' +
+  // 表单控件换成墨色底；! 用于压过控件自身的 stone 配色工具类
+  '[&_label]:text-[#c5bda9] ' +
+  '[&_.ui-text-input]:border-[#9f8a6535]! [&_.ui-text-input]:bg-[#0c151a]! ' +
+  '[&_.ui-text-input]:text-[#e7dfcf]! ' +
+  '[&_.ui-text-area]:border-[#9f8a6535]! [&_.ui-text-area]:bg-[#0c151a]! ' +
+  '[&_.ui-text-area]:text-[#e7dfcf]! ' +
+  '[&_[role=combobox]]:border-[#9f8a6535]! [&_[role=combobox]]:bg-[#0c151a]! ' +
+  '[&_[role=combobox]]:text-[#e7dfcf]! ' +
+  '[&_.ui-text-input:focus-within]:border-[#d9b783]! ' +
+  '[&_.ui-text-area:focus]:border-[#d9b783]!'
+
+export const EDITOR_SECTION =
+  '[&:not(:first-child)]:mt-7 [&:not(:first-child)]:border-t ' +
+  '[&:not(:first-child)]:border-[#c9a66e28] [&:not(:first-child)]:pt-6 ' +
+  '[&>h2]:m-0 [&>h2]:mb-5 [&>h2]:flex [&>h2]:items-center [&>h2]:gap-3 ' +
+  '[&>h2]:text-base [&>h2]:font-normal [&>h2]:tracking-[3px] [&>h2]:text-[#e3c79b] ' +
+  '[&>h2>span]:grid [&>h2>span]:size-[26px] [&>h2>span]:place-items-center ' +
+  '[&>h2>span]:border [&>h2>span]:border-[#c9a66e60] [&>h2>span]:text-xs'
+
+export const EDITOR_GRID =
+  'mb-[18px] grid grid-cols-2 gap-[18px] max-[600px]:grid-cols-1'
+
+/** 地理标签输入：外框与标签一起换成墨色 */
+export const EDITOR_TAGS =
+  'border-[#9f8a6535]! bg-[#0c151a]! ' +
+  '[&_.inline-flex]:max-w-full [&_.inline-flex]:bg-[#253035]! ' +
+  '[&_.inline-flex]:text-[#d9c7a7]! [&_.inline-flex]:wrap-anywhere'
+
+export const EDITOR_FOOTER =
+  'mt-7 flex items-center justify-between gap-5 border-t border-[#c9a66e38] pt-5 ' +
+  'max-[600px]:flex-col max-[600px]:items-stretch max-[600px]:gap-2 ' +
+  'max-[600px]:[&_.creator-gold-button]:w-full'
+
+
+
+
