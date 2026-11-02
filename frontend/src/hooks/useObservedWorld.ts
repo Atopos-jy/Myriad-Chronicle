@@ -3,15 +3,21 @@ import { charactersApi } from '@/services/characters'
 import { relationshipsApi } from '@/services/relationships'
 import { storyApi } from '@/services/story'
 import { worldsApi } from '@/services/worlds'
-import type { Chapter, Character, Relationship, World } from '@/types/domain'
+import type { Chapter, Character, Relationship, StoryEvent, World } from '@/types/domain'
 
-interface ObservedWorld { world: World; characters: Character[]; relationships: Relationship[]; chapters: Chapter[] }
+interface ObservedWorld {
+  world: World
+  characters: Character[]
+  relationships: Relationship[]
+  chapters: Chapter[]
+  events: StoryEvent[]
+}
 
 async function fetchObservedWorld(worldId: string): Promise<ObservedWorld> {
-  const [world, characters, relationships, chapters] = await Promise.all([
-    worldsApi.get(worldId), charactersApi.listByWorld(worldId), relationshipsApi.listByWorld(worldId), storyApi.listChapters(worldId),
+  const [world, characters, relationships, chapters, events] = await Promise.all([
+    worldsApi.get(worldId), charactersApi.listByWorld(worldId), relationshipsApi.listByWorld(worldId), storyApi.listChapters(worldId), storyApi.listEvents(worldId),
   ])
-  return { world, characters, relationships, chapters }
+  return { world, characters, relationships, chapters, events }
 }
 
 export function useObservedWorld(worldId: string | undefined) {

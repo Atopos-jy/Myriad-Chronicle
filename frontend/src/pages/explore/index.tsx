@@ -6,7 +6,7 @@
  * 分类与搜索都由 URL 参数驱动（?genre= / ?sort= / ?q=），便于分享与回退。
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 
@@ -41,21 +41,33 @@ export function ExplorePage() {
   const sort = params.get('sort') ?? ''
   const keyword = (params.get('q') ?? '').trim()
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      setWorlds(await worldsApi.list())
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '加载世界列表失败')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  // 与 useObservedWorld 一致：用 attempt 触发重取，效果里只做订阅式拉取
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    void load()
-  }, [load])
+    let active = true
+    worldsApi
+      .list()
+      .then((list) => {
+        if (active) setWorlds(list)
+      })
+      .catch((e: unknown) => {
+        if (active) setError(e instanceof Error ? e.message : '加载世界列表失败')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [attempt])
+
+  /** 重试是用户动作，加载态在这里置位，避免在 effect 里同步 setState */
+  const retry = () => {
+    setError(null)
+    setLoading(true)
+    setAttempt((value) => value + 1)
+  }
 
   /** 筛选只改对应参数，其余保留；空值即删除该参数 */
   const setParam = (key: 'genre' | 'sort' | 'q', value: string) => {
@@ -77,8 +89,8 @@ export function ExplorePage() {
         (w) => w.name.toLowerCase().includes(k) || w.description.toLowerCase().includes(k),
       )
     }
-    if (sort === 'hot') {
-      // 后端暂无阅读量，用角色数作为活跃度近似
+    if (sort === 'crowded') {
+      // 文档 5.1 不允许用角色数冒充阅读热度，这里只作为「人丁」口径暴露
       list = [...list].sort((a, b) => b.character_count - a.character_count)
     } else if (sort === 'new') {
       list = [...list].sort(
@@ -89,7 +101,13 @@ export function ExplorePage() {
   }, [worlds, genre, keyword, sort])
 
   const filtering = Boolean(genre || keyword || sort)
-  const sectionTitle = genre ? genreLabel(genre) : sort === 'new' ? '最新上架' : '热门世界'
+  const sectionTitle = genre
+    ? genreLabel(genre)
+    : sort === 'new'
+      ? '最新上架'
+      : sort === 'crowded'
+        ? '人丁兴旺'
+        : '可访问的世界'
 
   return (
     <PageContainer width="wide" className="pt-6 pb-14">
@@ -164,7 +182,7 @@ export function ExplorePage() {
 
       {error && (
         <div className="mb-6">
-          <ErrorBar message={error} onRetry={() => void load()} />
+          <ErrorBar message={error} onRetry={retry} />
         </div>
       )}
 

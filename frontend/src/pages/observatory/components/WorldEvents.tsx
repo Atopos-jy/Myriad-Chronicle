@@ -2,10 +2,10 @@ import { ChevronDown, ChevronUp, Feather, ScrollText } from 'lucide-react'
 
 import { Button } from '@/components/ui/Button'
 import { CREATOR_EYEBROW, CREATOR_ICON_BUTTON } from '@/constants/creator-theme'
-import type { RecordedEvent } from '@/utils/worldPresentation'
+import type { EventRecord } from '@/utils/worldPresentation'
 
 interface Props {
-  events: RecordedEvent[]
+  events: EventRecord[]
   open: boolean
   onToggle: () => void
   characterCount: number
@@ -84,11 +84,14 @@ export function WorldEvents({
                   <li key={event.id}>
                     <span className="mt-[7px] size-[5px] shrink-0 rotate-45 border border-[#d8b582]" />
                     <div>
-                      <strong>{event.title}</strong>
-                      <p>{event.text}</p>
+                      <strong>{event.description}</strong>
+                      <p>
+                        {event.participants.join('、') || '众生'}
+                        {event.reactions.length > 0 && ` · ${event.reactions.length} 次行动`}
+                      </p>
                     </div>
-                    <time dateTime={event.date}>
-                      {new Date(event.date).toLocaleDateString('zh-CN')}
+                    <time dateTime={event.recordedAt}>
+                      {new Date(event.recordedAt).toLocaleDateString('zh-CN')}
                     </time>
                   </li>
                 ))}
@@ -99,7 +102,7 @@ export function WorldEvents({
                 <span>
                   山河静默，故事尚未发生。
                   <small className="mt-2.5 block text-[10px] text-[#9ca9a7]">
-                    已有章节中的人物行动，会留在这里。
+                    已提交的世界事件，会留在这里。
                   </small>
                 </span>
               </p>

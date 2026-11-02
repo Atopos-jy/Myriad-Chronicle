@@ -1,11 +1,13 @@
 import { useOutletContext } from 'react-router-dom'
-import type { Chapter, Character, Relationship, World } from '@/types/domain'
+import type { Chapter, Character, Relationship, StoryEvent, World } from '@/types/domain'
 
 export interface WorldWorkspaceContext {
   world: World
   characters: Character[]
   relationships: Relationship[]
   chapters: Chapter[]
+  /** 已提交的事实事件，由 events 表读取，不含审计记录 */
+  events: StoryEvent[]
   loading: boolean
   reload: () => Promise<void>
 }

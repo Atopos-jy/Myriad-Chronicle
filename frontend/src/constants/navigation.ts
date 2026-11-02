@@ -55,6 +55,7 @@ export interface DiscoverSort {
 /** 发现页排序项；题材筛选直接用 `constants/world` 的 GENRE_OPTIONS */
 export const DISCOVER_SORTS: DiscoverSort[] = [
   { label: '推荐', icon: Sparkles, sort: undefined },
-  { label: '热门', icon: Flame, sort: 'hot' },
+  // 「人丁」只按角色数排序：文档 5.1 禁止用角色数冒充阅读热度
+  { label: '人丁', icon: Flame, sort: 'crowded' },
   { label: '最新', icon: Clock, sort: 'new' },
 ]

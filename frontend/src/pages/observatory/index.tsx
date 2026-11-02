@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useWorldWorkspace } from '@/layouts/world-workspace-context'
-import { recordedEvents } from '@/utils/worldPresentation'
+import { eventRecords } from '@/utils/worldPresentation'
 
 import { ObservationPanel, type Panel } from './components/ObservationPanel'
 import { OraclePreview } from './components/OraclePreview'
@@ -14,7 +14,7 @@ import { WorldScene } from './components/WorldScene'
 
 /** 观天台：场景为主体，其余界面悬浮于世界之上。 */
 export function ObservatoryPage() {
-  const { world, characters, chapters, relationships } = useWorldWorkspace()
+  const { world, characters, chapters, relationships, events } = useWorldWorkspace()
   const [panel, setPanel] = useState<Panel>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [eventsOpen, setEventsOpen] = useState(true)
@@ -91,7 +91,7 @@ export function ObservatoryPage() {
         </div>
 
         <WorldEvents
-          events={recordedEvents(chapters)}
+          events={eventRecords(events, chapters, characters)}
           open={eventsOpen}
           onToggle={() => setEventsOpen(!eventsOpen)}
           characterCount={characters.length}

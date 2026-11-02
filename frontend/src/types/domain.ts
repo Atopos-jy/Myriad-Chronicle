@@ -285,6 +285,20 @@ export const CHAPTER_STATE_LABEL: Record<ChapterState, string> = {
   CHAPTER_END: '本章结束',
 }
 
+/**
+ * 已提交事件的事实类型。
+ *
+ * 不列 `rejected`：那是被规则拦下的请求，未真正发生，属审计记录，
+ * 后端默认也不会把它放进事实流。
+ */
+export const EVENT_TYPE_LABEL: Record<string, string> = {
+  story: '剧情',
+  character: '角色行动',
+  world: '世界变化',
+  user_choice: '用户选择',
+  ending: '结局',
+}
+
 export interface Chapter {
   id: string
   world_id: string
@@ -307,11 +321,14 @@ export interface StoryOption {
 
 export interface StoryEvent {
   id: string
+  world_id: string
   chapter_id: string | null
   type: string
   trigger: Record<string, unknown>
-  participants: unknown[]
+  /** 参与角色的 id 列表 */
+  participants: string[]
   impact: Record<string, unknown>
+  /** 自由结构：剧情事件含 world_check 与 reactions，审计事件含校验明细 */
   result: Record<string, unknown>
   created_at: string
 }

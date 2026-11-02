@@ -6,13 +6,39 @@ import type {
   Chapter,
   ChapterCreateInput,
   ChooseResult,
+  StoryEvent,
 } from '@/types/domain'
 
 import { http } from './http'
 
+export interface EventQuery {
+  /** 事件类型；留空返回全部事实事件 */
+  type?: string
+  /** 只看某一章 */
+  chapterId?: string
+  /** 是否带上被拒事件的审计记录，默认只读事实 */
+  includeAudit?: boolean
+  limit?: number
+}
+
+/** 把查询条件拼成 query string，空值不拼。 */
+function buildEventQuery(query: EventQuery): string {
+  const params = new URLSearchParams()
+  if (query.type) params.set('type', query.type)
+  if (query.chapterId) params.set('chapter_id', query.chapterId)
+  if (query.includeAudit) params.set('include_audit', 'true')
+  if (query.limit) params.set('limit', String(query.limit))
+  const qs = params.toString()
+  return qs ? `?${qs}` : ''
+}
+
 export const storyApi = {
   /** 某世界的章节列表，按序号升序 */
   listChapters: (worldId: string) => http.get<Chapter[]>(`/api/worlds/${worldId}/chapters`),
+
+  /** 某世界已提交的事实事件，按保存时间倒序；默认不含审计记录 */
+  listEvents: (worldId: string, query: EventQuery = {}) =>
+    http.get<StoryEvent[]>(`/api/worlds/${worldId}/events${buildEventQuery(query)}`),
 
   /** 新建章节，初始状态为 IDLE */
   createChapter: (worldId: string, input: ChapterCreateInput) =>
