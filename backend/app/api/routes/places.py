@@ -55,6 +55,12 @@ def _check_parent(
     raise HTTPException(status_code=400, detail="地点层级过深或存在循环，请先整理上级关系")
 
 
+def _check_position(position_x: float | None, position_y: float | None) -> None:
+    """坐标要么同时给出，要么都为空：只给一个轴无法在地图上定位。"""
+    if (position_x is None) != (position_y is None):
+        raise HTTPException(status_code=422, detail="横纵坐标必须同时提供或同时留空")
+
+
 @router.get("/worlds/{world_id}/places", response_model=ApiResponse[list[PlaceOut]])
 def list_places(
     world_id: UUID,
@@ -74,15 +80,19 @@ def create_place(
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
 ) -> ApiResponse[PlaceOut]:
-    """在世界下新增地点。"""
+    """在世界下新增地点。未给坐标即进入「待放置」，由主神稍后手动落点。"""
     world = get_owned_world(world_id, user, session)
     _check_parent(session, world.id, payload.parent_id)
+    _check_position(payload.position_x, payload.position_y)
 
     place = Place(
         world_id=world.id,
         name=payload.name.strip(),
         description=payload.description.strip(),
+        kind=payload.kind,
         parent_id=payload.parent_id,
+        position_x=payload.position_x,
+        position_y=payload.position_y,
     )
     session.add(place)
     session.commit()
@@ -97,7 +107,11 @@ def update_place(
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
 ) -> ApiResponse[PlaceOut]:
-    """局部更新地点：只改动传入的字段。"""
+    """局部更新地点：只改动传入的字段。
+
+    `position_x` / `position_y` 显式传 null 表示撤回到「待放置」。
+    已放置的坐标只在本接口被显式修改时变化，不会被其它地点的增删影响。
+    """
     place = _get_place(session, place_id, user)
     data = payload.model_dump(exclude_unset=True)
 
@@ -108,6 +122,11 @@ def update_place(
             data[field] = data[field].strip()
     if "name" in data and not data["name"]:
         raise HTTPException(status_code=422, detail="地点名称不能为空")
+
+    # 只改了一个轴时，与库里的另一个轴组成最终状态再校验
+    next_x = data.get("position_x", place.position_x)
+    next_y = data.get("position_y", place.position_y)
+    _check_position(next_x, next_y)
 
     for field, value in data.items():
         setattr(place, field, value)
