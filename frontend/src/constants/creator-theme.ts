@@ -96,11 +96,11 @@ export const CREATOR_BRAND =
   'flex shrink-0 items-center gap-3 text-[#d9b783] ' +
   '[&>span]:text-[28px] [&>span]:leading-none [&>span]:font-semibold [&>span]:tracking-[5px] ' +
   '[&>span]:text-[#f0e6d3] ' +
-  '[&>small]:mt-2 [&>small]:block [&>small]:text-[8px] [&>small]:font-normal ' +
-  '[&>small]:tracking-[2.2px] [&>small]:text-[#a5977b] ' +
+  '[&>span>small]:mt-2 [&>span>small]:block [&>span>small]:text-[8px] [&>span>small]:font-normal ' +
+  '[&>span>small]:tracking-[2.2px] [&>span>small]:text-[#a5977b] ' +
   '[&>i]:not-italic [&>i]:rounded-[2px] [&>i]:border [&>i]:border-[#9b4837] [&>i]:p-[3px] ' +
   '[&>i]:text-[9px] [&>i]:text-[#cf8a6f] [&>i]:[writing-mode:vertical-rl] ' +
-  'max-[760px]:[&>span]:text-[25px] max-[760px]:[&>small]:text-[7px]'
+  'max-[760px]:[&>span]:text-[25px] max-[760px]:[&>span>small]:text-[7px]'
 
 /** 主导航：选中项下方一条金色渐变线 */
 export const CREATOR_NAV_LIST =
