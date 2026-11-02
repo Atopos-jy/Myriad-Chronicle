@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field, Select, TextArea, TextInput } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
+import { PLACE_KIND_CHOICES } from '@/constants/atlas'
 import { placesApi } from '@/services/places'
-import type { Place } from '@/types/domain'
+import type { Place, PlaceKind } from '@/types/domain'
 
-import { collectDescendantIds } from './place-tree'
+import { collectDescendantIds } from './place-utils'
 
 interface Props {
   open: boolean
@@ -20,7 +21,7 @@ interface Props {
   onSaved: () => void
 }
 
-/** 地点表单：名称、上级与描述。层级只用上级表达，不设类型字段。 */
+/** 地点表单：名称、地理形态、上级与描述。形态只决定地图上的图标。 */
 export function PlaceFormDialog({
   open,
   worldId,
@@ -32,6 +33,7 @@ export function PlaceFormDialog({
 }: Props) {
   const [name, setName] = useState(place?.name ?? '')
   const [description, setDescription] = useState(place?.description ?? '')
+  const [kind, setKind] = useState<PlaceKind>(place?.kind ?? 'site')
   const [parentId, setParentId] = useState(place?.parent_id ?? defaultParentId ?? '')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -55,6 +57,7 @@ export function PlaceFormDialog({
     const payload = {
       name: name.trim(),
       description: description.trim(),
+      kind,
       parent_id: parentId || null,
     }
     try {
@@ -93,6 +96,13 @@ export function PlaceFormDialog({
             onChange={(e) => setName(e.target.value)}
             placeholder="如：长安"
             autoFocus
+          />
+        </Field>
+        <Field label="地理形态" hint="只决定地图上的标记样式，不影响层级与归属">
+          <Select
+            options={PLACE_KIND_CHOICES}
+            value={kind}
+            onChange={(e) => setKind(e.target.value as PlaceKind)}
           />
         </Field>
         <Field label="上级地点" hint="删除上级不会连带删除下级，下级会脱离层级保留">

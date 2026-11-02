@@ -1,56 +1,30 @@
+/**
+ * 地点数据的派生工具。
+ *
+ * 都从 `places` + `characters` 现算，不落库：层级由 parent_id 表达，
+ * 「谁在这里」由角色位置名称匹配，改数据即改视图。
+ */
+
 import type { Character, Place } from '@/types/domain'
 
-export interface PlaceNode {
-  place: Place
-  children: PlaceNode[]
-  /** 当前所在角色：按 runtime_state.location 匹配地名派生，不是外键关联 */
-  residents: Character[]
-}
-
 /**
- * 按 `parent_id` 组地点树。
+ * 地点 id → 在此角色。
  *
- * 父节点缺失（或数据里成环）的节点一律提升为根，否则它会从页面上消失。
- * 访问过的节点不再重复展开，因此即使存在环也不会无限递归。
+ * 角色的 location 是自由文本（如「长安巷内墙影」），按包含匹配归到最具体的一处；
+ * 这是派生视图，不是外键，改地名就会重新匹配。
  */
-export function buildPlaceTree(places: Place[], characters: Character[]): PlaceNode[] {
-  const nodes = new Map<string, PlaceNode>()
-  for (const place of places) nodes.set(place.id, { place, children: [], residents: [] })
-
-  const roots: PlaceNode[] = []
-  for (const node of nodes.values()) {
-    const parent = node.place.parent_id ? nodes.get(node.place.parent_id) : undefined
-    if (parent && parent !== node) parent.children.push(node)
-    else roots.push(node)
-  }
-
-  const reachable = new Set<string>()
-  const walk = (list: PlaceNode[]) => {
-    for (const node of list) {
-      if (reachable.has(node.place.id)) continue
-      reachable.add(node.place.id)
-      walk(node.children)
-      node.children.sort((a, b) => a.place.name.localeCompare(b.place.name, 'zh-Hans-CN'))
-    }
-  }
-  walk(roots)
-
-  for (const node of nodes.values()) {
-    if (reachable.has(node.place.id)) continue
-    roots.push(node)
-    walk([node])
-  }
-
-  roots.sort((a, b) => a.place.name.localeCompare(b.place.name, 'zh-Hans-CN'))
-
-  // 角色的 location 是自由文本（如「长安巷内墙影」），按包含匹配归到最具体的一处
+export function residentsByPlace(
+  places: Place[],
+  characters: Character[],
+): Map<string, Character[]> {
   const depth = measureDepth(places)
+  const found = new Map<string, Character[]>()
   for (const character of characters) {
     const home = ownerOf(character, places, depth)
-    if (home) nodes.get(home.id)?.residents.push(character)
+    if (!home) continue
+    found.set(home.id, [...(found.get(home.id) ?? []), character])
   }
-
-  return roots
+  return found
 }
 
 /** 每个地点的层级深度；父链成环时按已走过的深度截断。 */

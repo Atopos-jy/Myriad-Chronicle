@@ -15,9 +15,20 @@ interface Props {
   title: string
   onClose: () => void
   children: ReactNode
+  /** 宽度类；默认是窄导航抽屉，地点档案等宽内容由调用方指定 */
+  widthClass?: string
+  /** 关闭按钮的无障碍名称，默认「关闭」 */
+  closeLabel?: string
 }
 
-export function Drawer({ open, title, onClose, children }: Props) {
+export function Drawer({
+  open,
+  title,
+  onClose,
+  children,
+  widthClass = 'w-[min(84vw,320px)]',
+  closeLabel = '关闭',
+}: Props) {
   return (
     <DialogPrimitive.Root
       open={open}
@@ -30,7 +41,7 @@ export function Drawer({ open, title, onClose, children }: Props) {
 
         <DialogPrimitive.Content
           className={
-            'ui-drawer-content fixed inset-y-0 right-0 z-90 flex w-[min(84vw,320px)] flex-col ' +
+            `ui-drawer-content fixed inset-y-0 right-0 z-90 flex ${widthClass} flex-col ` +
             'border-l border-[#c9a66e38] bg-[#0c1418] text-[#e7dfcf] ' +
             'shadow-[-24px_0_48px_-32px_#000] focus:outline-none'
           }
@@ -41,7 +52,7 @@ export function Drawer({ open, title, onClose, children }: Props) {
             </DialogPrimitive.Title>
             <DialogPrimitive.Close
               className="inline-flex min-h-8! min-w-8! items-center justify-center rounded p-1! text-[#b5ac9d] transition hover:bg-[#dac09113] hover:text-[#f7dfb6]"
-              aria-label="关闭导航"
+              aria-label={closeLabel}
             >
               <X size={18} />
             </DialogPrimitive.Close>

@@ -42,16 +42,22 @@ export interface World {
 /**
  * 山河志的地点。
  *
- * 只描述「在哪里」：层级由 parent_id 表达，不设类型判别字段。
+ * 只描述「在哪里」：层级由 parent_id 表达，`kind` 只决定图标与筛选，
+ * 不参与业务分支。坐标是归一化的世界画布位置（0..1），未放置时为空。
  * 在场角色不在这里存关系，由角色的 runtime_state.location 对应；
  * 势力格局是组织概念，尚未建模。
  */
+export type PlaceKind = 'region' | 'city' | 'town' | 'mountain' | 'water' | 'site'
+
 export interface Place {
   id: string
   world_id: string
   name: string
   description: string
+  kind: PlaceKind
   parent_id: string | null
+  position_x: number | null
+  position_y: number | null
   created_at: string
   updated_at: string
 }
@@ -59,7 +65,10 @@ export interface Place {
 export interface PlaceInput {
   name: string
   description?: string
+  kind?: PlaceKind
   parent_id?: string | null
+  position_x?: number | null
+  position_y?: number | null
 }
 
 export interface WorldCreateInput {
