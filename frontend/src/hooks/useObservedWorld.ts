@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { charactersApi } from '@/services/characters'
+import { placesApi } from '@/services/places'
 import { relationshipsApi } from '@/services/relationships'
 import { storyApi } from '@/services/story'
 import { worldsApi } from '@/services/worlds'
-import type { Chapter, Character, Relationship, StoryEvent, World } from '@/types/domain'
+import type { Chapter, Character, Place, Relationship, StoryEvent, World } from '@/types/domain'
 
 interface ObservedWorld {
   world: World
@@ -11,13 +12,14 @@ interface ObservedWorld {
   relationships: Relationship[]
   chapters: Chapter[]
   events: StoryEvent[]
+  places: Place[]
 }
 
 async function fetchObservedWorld(worldId: string): Promise<ObservedWorld> {
-  const [world, characters, relationships, chapters, events] = await Promise.all([
-    worldsApi.get(worldId), charactersApi.listByWorld(worldId), relationshipsApi.listByWorld(worldId), storyApi.listChapters(worldId), storyApi.listEvents(worldId),
+  const [world, characters, relationships, chapters, events, places] = await Promise.all([
+    worldsApi.get(worldId), charactersApi.listByWorld(worldId), relationshipsApi.listByWorld(worldId), storyApi.listChapters(worldId), storyApi.listEvents(worldId), placesApi.listByWorld(worldId),
   ])
-  return { world, characters, relationships, chapters, events }
+  return { world, characters, relationships, chapters, events, places }
 }
 
 export function useObservedWorld(worldId: string | undefined) {

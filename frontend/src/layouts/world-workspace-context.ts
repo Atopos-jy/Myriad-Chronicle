@@ -1,5 +1,5 @@
 import { useOutletContext } from 'react-router-dom'
-import type { Chapter, Character, Relationship, StoryEvent, World } from '@/types/domain'
+import type { Chapter, Character, Place, Relationship, StoryEvent, World } from '@/types/domain'
 
 export interface WorldWorkspaceContext {
   world: World
@@ -8,6 +8,8 @@ export interface WorldWorkspaceContext {
   chapters: Chapter[]
   /** 已提交的事实事件，由 events 表读取，不含审计记录 */
   events: StoryEvent[]
+  /** 山河志的地点，层级由 parent_id 表达 */
+  places: Place[]
   loading: boolean
   reload: () => Promise<void>
 }

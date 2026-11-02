@@ -10,6 +10,7 @@ import { ObservatoryPage } from '@/pages/observatory'
 import { WorldCreatePage } from '@/pages/world-create'
 import { WorldCharactersPage } from '@/pages/world-characters'
 import { CharacterProfilePage } from '@/pages/character-profile'
+import { WorldAtlasPage } from '@/pages/world-atlas'
 import { WorldEventsPage } from '@/pages/world-events'
 import { WorldSettingsPage } from '@/pages/world-settings'
 import { NotFoundPage } from '@/pages/not-found'
@@ -41,6 +42,7 @@ function App() {
               <Route index element={<ObservatoryPage />} />
               <Route path="characters" element={<WorldCharactersPage />} />
               <Route path="characters/:characterId" element={<CharacterProfilePage />} />
+              <Route path="atlas" element={<WorldAtlasPage />} />
               <Route path="events" element={<WorldEventsPage />} />
               <Route path="settings" element={<WorldSettingsPage />} />
             </Route>

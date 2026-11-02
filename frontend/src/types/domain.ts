@@ -39,6 +39,29 @@ export interface World {
   updated_at: string
 }
 
+/**
+ * 山河志的地点。
+ *
+ * 只描述「在哪里」：层级由 parent_id 表达，不设类型判别字段。
+ * 在场角色不在这里存关系，由角色的 runtime_state.location 对应；
+ * 势力格局是组织概念，尚未建模。
+ */
+export interface Place {
+  id: string
+  world_id: string
+  name: string
+  description: string
+  parent_id: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PlaceInput {
+  name: string
+  description?: string
+  parent_id?: string | null
+}
+
 export interface WorldCreateInput {
   name: string
   description?: string

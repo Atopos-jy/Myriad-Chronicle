@@ -38,7 +38,7 @@ export const WORLD_WORKSPACE_NAV: Array<{
 }> = [
   { label: '观天台', segment: '', icon: Compass },
   { label: '众生谱', segment: 'characters', icon: Users, nested: true },
-  { label: '山河志', segment: 'atlas', icon: MapIcon, soon: true },
+  { label: '山河志', segment: 'atlas', icon: MapIcon },
   { label: '天机录', segment: 'events', icon: ScrollText },
   { label: '命运长河', segment: 'timeline', icon: History, soon: true },
   { label: '万象史书', segment: 'chronicles', icon: BookOpen, soon: true },
