@@ -6,19 +6,19 @@ interface Props {
 
 /** 节点状态 → Tailwind 类映射（活动态带呼吸动画）。 */
 const STATUS_CLASS: Record<AgentNode['status'], string> = {
-  idle: 'border-stone-300 bg-white text-stone-500',
-  active: 'border-amber-400 bg-amber-50 text-amber-800 animate-pulse',
-  done: 'border-emerald-400 bg-emerald-50 text-emerald-800',
-  error: 'border-red-400 bg-red-50 text-red-700',
+  idle: 'border-[#60727356] bg-[#0c151a] text-[#9ba5a4]',
+  active: 'border-[#d9b783] bg-[#2c2a22] text-[#f3dfba] animate-pulse',
+  done: 'border-[#7f9a7f8c] bg-[#1a2621] text-[#b7c9a8]',
+  error: 'border-[#aa6a578c] bg-[#2a1a17] text-[#e2b8a4]',
 }
 
 /** 画布上的单个 Agent 节点卡片（纯展示）。 */
 export function AgentNodeCard({ node }: Props) {
   return (
     <div
-      className={`min-w-40 rounded border px-3 py-2 text-center shadow-sm ${STATUS_CLASS[node.status]}`}
+      className={`min-w-40 rounded-[3px] border px-3 py-2 text-center shadow-[0_2px_8px_-6px_#000] ${STATUS_CLASS[node.status]}`}
     >
-      <div className="text-sm font-medium">{node.name}</div>
+      <div className="text-sm font-medium tracking-[1px]">{node.name}</div>
       <div className="mt-1 text-[10px] tracking-wider opacity-70">
         {node.role === 'leader' ? 'LEADER' : 'MEMBER'} · {node.status}
       </div>

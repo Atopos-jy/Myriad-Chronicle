@@ -1,7 +1,8 @@
-/** 广场卡片流：标题、加载、空态与网格。 */
+/** 诸天万界卡片流：标题、加载、空态与网格。 */
 
 import { Button } from '@/components/ui/Button'
 import { Empty, Loading } from '@/components/ui/Feedback'
+import { CREATOR_OUTLINE_BUTTON } from '@/constants/creator-theme'
 import type { WorldListItem } from '@/types/domain'
 
 import { WorldCard } from './WorldCard'
@@ -27,28 +28,17 @@ export function WorldGridSection({
   onDelete,
 }: WorldGridSectionProps) {
   return (
-    <section id="world-grid" className="mt-9">
+    <section id="world-grid" className="mt-2">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h2 className="ink-title text-xl font-semibold tracking-wider">{title}</h2>
-          <span className="text-xs text-[var(--ink-400)]">
+          <h2 className="text-xl font-semibold tracking-[4px] text-[#eadbc2]">{title}</h2>
+          <span className="text-xs text-[#8e9a95]">
             {filtering ? `筛选出 ${worlds.length} 个世界` : `共 ${worlds.length} 个世界`}
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          {filtering && (
-            <button
-              type="button"
-              onClick={onClearFilters}
-              className="text-xs text-[var(--ink-500)] underline-offset-4 transition hover:text-[var(--ink-900)] hover:underline"
-            >
-              清除筛选
-            </button>
-          )}
-          <Button variant="ghost" onClick={onCreate}>
-            新建世界
-          </Button>
-        </div>
+        <Button variant="plain" className={CREATOR_OUTLINE_BUTTON} onClick={onCreate}>
+          新建世界
+        </Button>
       </div>
 
       {loading ? (
@@ -63,11 +53,13 @@ export function WorldGridSection({
           }
           action={
             filtering ? (
-              <Button variant="ghost" onClick={onClearFilters}>
+              <Button variant="plain" className={CREATOR_OUTLINE_BUTTON} onClick={onClearFilters}>
                 查看全部
               </Button>
             ) : (
-              <Button onClick={onCreate}>新建世界</Button>
+              <Button variant="plain" className={CREATOR_OUTLINE_BUTTON} onClick={onCreate}>
+                新建世界
+              </Button>
             )
           }
         />

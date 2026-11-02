@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/Button'
 import { TextInput } from '@/components/ui/Field'
+import { CREATOR_OUTLINE_BUTTON } from '@/constants/creator-theme'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -11,6 +12,13 @@ interface Props {
   onSend: (message: string) => void
   onStop: () => void
 }
+
+const PANEL = 'flex flex-col gap-4 rounded-[4px] border border-[#c9a66e2e] bg-[#111c21] p-4'
+
+const INPUT =
+  'flex-1 rounded-[3px] border border-[#9f8a6535]! bg-[#0c151a]! px-3 text-sm! ' +
+  'text-[#e7dfcf]! placeholder:text-[#7d8783]! ' +
+  'focus:border-[#d9b783]! disabled:text-[#7d8783]!'
 
 /** 对话面板：消息列表 + 输入框，支持流式中断。 */
 export function ChatPanel({ messages, streaming, onSend, onStop }: Props) {
@@ -25,53 +33,47 @@ export function ChatPanel({ messages, streaming, onSend, onStop }: Props) {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded border border-stone-200 bg-white/60 p-4">
-      <h2 className="text-sm tracking-wider text-stone-500">对话</h2>
+    <section className={PANEL}>
+      <h2 className="text-sm tracking-[3px] text-[#c5bda9]">对话</h2>
 
-      <div className="flex min-h-40 flex-col gap-3 rounded bg-stone-50 px-4 py-3 text-sm leading-relaxed">
+      <div className="flex min-h-40 flex-col gap-3 rounded-[3px] border border-[#c9a66e1f] bg-[#0c151a] px-4 py-3 text-sm leading-relaxed">
         {messages.length === 0 ? (
-          <span className="text-stone-400">等待输入…</span>
+          <span className="text-[#7d8783]">等待输入…</span>
         ) : (
           messages.map((message) => (
             <div
               key={message.id}
               className={
-                'whitespace-pre-wrap ' +
-                (message.role === 'user' ? 'text-stone-500' : 'text-stone-800')
+                'whitespace-pre-wrap wrap-anywhere ' +
+                (message.role === 'user' ? 'text-[#a7b0a9]' : 'text-[#e7dfcf]')
               }
             >
-              <span className="mr-2 text-[10px] tracking-wider text-stone-400">
+              <span className="mr-2 text-[10px] tracking-wider text-[#8e9a95]">
                 {message.role === 'user' ? '你' : 'Agent'}
               </span>
               {message.content}
-              {message.error && <span className="text-red-600"> {message.error}</span>}
+              {message.error && <span className="text-[#e3a592]"> {message.error}</span>}
             </div>
           ))
         )}
       </div>
 
       <form onSubmit={handleSubmit} className="flex gap-2">
-        <TextInput unstyled
+        <TextInput
+          unstyled
           aria-label="消息"
-          className="flex-1 rounded border border-stone-300 px-3 py-2 text-sm disabled:bg-stone-100"
+          className={INPUT}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="输入消息…"
           disabled={streaming}
         />
         {streaming ? (
-          <Button variant="plain"
-            type="button"
-            onClick={onStop}
-            className="rounded border border-stone-300 px-5 py-2 text-sm text-stone-600 hover:bg-stone-100"
-          >
+          <Button variant="plain" type="button" onClick={onStop} className={CREATOR_OUTLINE_BUTTON}>
             停止
           </Button>
         ) : (
-          <Button variant="plain"
-            type="submit"
-            className="rounded bg-stone-800 px-5 py-2 text-sm text-stone-50 hover:bg-stone-700"
-          >
+          <Button variant="plain" type="submit" className={CREATOR_OUTLINE_BUTTON}>
             发送
           </Button>
         )}

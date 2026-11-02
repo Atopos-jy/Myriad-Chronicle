@@ -26,8 +26,8 @@ export function AgentWorkflowCanvas() {
   const displayLeaders = leaders.length > 0 ? leaders : [PLACEHOLDER_LEADER]
 
   return (
-    <section className="rounded border border-stone-200 bg-white/60 p-4">
-      <h2 className="mb-3 text-sm tracking-wider text-stone-500">Agent 工作流</h2>
+    <section className="rounded-[4px] border border-[#c9a66e2e] bg-[#111c21] p-4">
+      <h2 className="mb-3 text-sm tracking-[3px] text-[#c5bda9]">Agent 工作流</h2>
 
       <div className="flex flex-col items-center">
         <div className="flex flex-wrap justify-center gap-3">
@@ -37,14 +37,14 @@ export function AgentWorkflowCanvas() {
         </div>
 
         {/* Leader → 成员的连接线（竖线 + 母线） */}
-        <div className="h-5 w-px bg-stone-300" />
-        <div className="h-px w-2/3 bg-stone-300" />
+        <div className="h-5 w-px bg-[#c9a66e38]" />
+        <div className="h-px w-2/3 bg-[#c9a66e38]" />
 
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           {members.length > 0 ? (
             members.map((n) => <AgentNodeCard key={n.id} node={n} />)
           ) : (
-            <div className="rounded border border-dashed border-stone-300 px-4 py-2 text-center text-[11px] leading-5 text-stone-400">
+            <div className="rounded-[3px] border border-dashed border-[#60727356] px-4 py-2 text-center text-[11px] leading-5 text-[#8e9a95]">
               等待成员接入
               <br />
               (MEMBERS 为空)

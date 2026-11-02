@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { RequireAuth } from '@/components/auth/RequireAuth'
-import { AppShell } from '@/layouts/AppShell'
 import { CreatorShell } from '@/layouts/CreatorShell'
 import { WorldWorkspace } from '@/layouts/WorldWorkspace'
 import { MyWorldsPage } from '@/pages/worlds'
@@ -43,11 +42,9 @@ function App() {
               <Route path="events" element={<WorldEventsPage />} />
               <Route path="settings" element={<WorldSettingsPage />} />
             </Route>
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-          <Route element={<AppShell />}>
             <Route path="explore" element={<ExplorePage />} />
             <Route path="chat" element={<ChatPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
       </Routes>

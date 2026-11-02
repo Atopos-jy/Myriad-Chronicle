@@ -2,18 +2,16 @@
  * 全局导航与发现页筛选配置。
  *
  * 只放「结构」不写样式：图标用 lucide-react 的组件引用，
- * 样式由 AppShell 决定，这样换视觉不用动这里。
+ * 样式由外壳与页面决定，这样换视觉不用动这里。
  */
 
 import { BookOpen, Clock, Compass, Flame, History, Layers3, ScrollText, Settings2, Sparkles, Users, type LucideIcon } from 'lucide-react'
-
-import type { Genre } from './world'
 
 /**
  * 平台顶栏主导航：全站唯一一份。
  *
  * 文案与顺序以设计文档为准（诸天万界 → 我的世界 → 创世殿）。
- * 两个外壳（CreatorShell / AppShell）共用它，避免出现两套入口和两套叫法。
+ * 所有页面共用同一个外壳（CreatorShell），避免出现两套入口和两套叫法。
  */
 export const PLATFORM_NAV = [
   { to: '/explore', label: '诸天万界' },
@@ -38,26 +36,9 @@ export interface DiscoverSort {
   sort?: string
 }
 
-/** 侧栏「发现」分组 */
+/** 发现页排序项；题材筛选直接用 `constants/world` 的 GENRE_OPTIONS */
 export const DISCOVER_SORTS: DiscoverSort[] = [
   { label: '推荐', icon: Sparkles, sort: undefined },
   { label: '热门', icon: Flame, sort: 'hot' },
   { label: '最新', icon: Clock, sort: 'new' },
-]
-
-export interface DiscoverGenre {
-  label: string
-  genre: Genre
-}
-
-/**
- * 侧栏「题材」分组。
- * 这里用比 GENRE_LABEL 更长的标题，是为了配合侧栏的诗意调性；
- * 若两处需要统一，直接改写为 GENRE_LABEL 派生即可。
- */
-export const DISCOVER_GENRES: DiscoverGenre[] = [
-  { label: '武侠江湖', genre: 'wuxia' },
-  { label: '科幻未来', genre: 'scifi' },
-  { label: '奇幻异界', genre: 'fantasy' },
-  { label: '历史余韵', genre: 'history' },
 ]
