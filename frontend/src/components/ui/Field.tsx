@@ -99,6 +99,11 @@ interface SelectProps {
   name?: string
   'aria-label'?: string
   unstyled?: boolean
+  /**
+   * 浮层配色。浮层经 Portal 渲染到 body，页面的后代选择器覆盖不到它，
+   * 所以深色页面必须显式声明，否则会弹出一块白底。
+   */
+  tone?: 'light' | 'dark'
 }
 
 /**
@@ -115,9 +120,27 @@ const TRIGGER_CLASS =
   'data-[state=open]:border-stone-500 disabled:cursor-not-allowed'
 
 const ITEM_CLASS =
-  'relative flex cursor-pointer select-none items-center rounded px-2 py-1.5 pr-7 text-sm text-stone-700 ' +
-  'outline-none data-[highlighted]:bg-stone-100 data-[highlighted]:text-stone-900 ' +
-  'data-[disabled]:pointer-events-none data-[disabled]:text-stone-300'
+  'relative flex cursor-pointer select-none items-center rounded px-2 py-1.5 pr-7 text-sm ' +
+  'outline-none data-[disabled]:pointer-events-none'
+
+/** 浮层、选项、勾选与箭头在两种底色下的配色 */
+const CONTENT_TONE = {
+  light: 'border-stone-200 bg-white shadow-lg',
+  dark: 'border-[#c9a66e4d] bg-[#101b20] shadow-[0_18px_40px_-20px_#000000cc]',
+} as const
+
+const ITEM_TONE = {
+  light:
+    'text-stone-700 data-[highlighted]:bg-stone-100 data-[highlighted]:text-stone-900 ' +
+    'data-[disabled]:text-stone-300',
+  dark:
+    'text-[#c5d0c9] data-[highlighted]:bg-[#b5945823] data-[highlighted]:text-[#f3dfba] ' +
+    'data-[disabled]:text-[#6c7772]',
+} as const
+
+const INDICATOR_TONE = { light: 'text-stone-600', dark: 'text-[#d9b783]' } as const
+const ICON_TONE = { light: 'text-stone-400', dark: 'text-[#a5977b]' } as const
+const PLACEHOLDER_TONE = { light: 'text-stone-400', dark: 'text-[#7d8783]' } as const
 
 export function Select({
   options,
@@ -130,6 +153,7 @@ export function Select({
   name,
   'aria-label': ariaLabel,
   unstyled = false,
+  tone = 'light',
 }: SelectProps) {
   const fieldId = useFieldId()
   const selected = options.find((option) => option.value === value)
@@ -146,10 +170,10 @@ export function Select({
         aria-label={ariaLabel}
         className={`${unstyled ? '' : INPUT_CLASS} ${TRIGGER_CLASS} ${className ?? ''}`}
       >
-        <span className={`truncate ${selected ? '' : 'text-stone-400'}`}>
+        <span className={`truncate ${selected ? '' : PLACEHOLDER_TONE[tone]}`}>
           {selected?.label ?? placeholder}
         </span>
-        <SelectPrimitive.Icon className="shrink-0 text-stone-400">
+        <SelectPrimitive.Icon className={`shrink-0 ${ICON_TONE[tone]}`}>
           <ChevronDown />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
@@ -160,7 +184,7 @@ export function Select({
           sideOffset={4}
           className={
             'ui-select-content z-[60] min-w-[var(--radix-select-trigger-width)] overflow-hidden ' +
-            'rounded border border-stone-200 bg-white shadow-lg ' +
+            `rounded border ${CONTENT_TONE[tone]} ` +
             'max-h-[var(--radix-select-content-available-height)]'
           }
         >
@@ -169,10 +193,12 @@ export function Select({
               <SelectPrimitive.Item
                 key={option.value}
                 value={toInternal(option.value)}
-                className={ITEM_CLASS}
+                className={`${ITEM_CLASS} ${ITEM_TONE[tone]}`}
               >
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-                <SelectPrimitive.ItemIndicator className="absolute right-2 text-stone-600">
+                <SelectPrimitive.ItemIndicator
+                  className={`absolute right-2 ${INDICATOR_TONE[tone]}`}
+                >
                   <Check />
                 </SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>

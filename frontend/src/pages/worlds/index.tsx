@@ -136,6 +136,7 @@ export function MyWorldsPage() {
           <div className="flex items-center gap-[9px] text-[#b7b5aa]">
             <SlidersHorizontal size={15} aria-hidden />
             <Select
+        tone="dark"
               unstyled
               aria-label="世界题材"
               className={CREATOR_SELECT}

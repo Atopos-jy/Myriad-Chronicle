@@ -61,6 +61,7 @@ export function WorldEventsPage() {
           />
         </div>
         <Select
+        tone="dark"
           unstyled
           className={CREATOR_SELECT}
           aria-label="按事件人物筛选"

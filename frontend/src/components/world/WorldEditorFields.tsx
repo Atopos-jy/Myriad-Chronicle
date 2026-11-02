@@ -30,6 +30,7 @@ export function WorldEditorFields({ form, onChange }: Props) {
           </Field>
           <Field label="世界题材">
             <Select
+              tone="dark"
               options={genreOptions}
               value={form.genre}
               onChange={(event) => onChange('genre', event.target.value)}

@@ -74,6 +74,7 @@ export function CharacterCollection(props: Props) {
         </Field>
         <Field label="角色状态" labelClassName={LABEL_CLASS}>
           <Select
+        tone="dark"
             unstyled
             className="min-h-[42px] min-w-[140px] rounded border border-[#60727370] bg-[#111c21] px-3 py-2 text-[#d6c9b6]"
             value={status}
