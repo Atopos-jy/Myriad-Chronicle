@@ -1,10 +1,6 @@
-/** 记忆与运行时状态 service。 */
+/** 记忆 service。 */
 
-import type {
-  CharacterMemory,
-  MemoryCreateInput,
-  RuntimeState,
-} from '../types/domain'
+import type { CharacterMemory, MemoryCreateInput } from '../types/domain'
 import { http } from './http'
 
 export interface MemoryQuery {
@@ -34,11 +30,4 @@ export const memoryApi = {
   update: (memoryId: string, patch: Partial<MemoryCreateInput>) =>
     http.patch<CharacterMemory>(`/api/memories/${memoryId}`, patch),
   remove: (memoryId: string) => http.delete(`/api/memories/${memoryId}`),
-}
-
-export const runtimeStateApi = {
-  get: (characterId: string) =>
-    http.get<RuntimeState>(`/api/characters/${characterId}/runtime-state`),
-  put: (characterId: string, state: Pick<RuntimeState, 'health' | 'location'>) =>
-    http.put<RuntimeState>(`/api/characters/${characterId}/runtime-state`, state),
 }
