@@ -45,6 +45,7 @@
 - 新增交互优先复用现有封装；确需新原语时按同样方式封装后再使用。
 - 文本输入统一由 Radix Themes 的 TextField／TextArea 实现；按钮使用 Themes Button。项目源码不直接编写原生 input／textarea／select／button 标签。
 - 删除确认统一使用 ConfirmDialog（Radix Alert Dialog），通过 useConfirm 获取确认结果，不使用 window.confirm。
+- 同一动作只保留一个入口。窄屏把导航收进抽屉时只搬导航，账号与退出留在顶栏账号区随布局自适应；不为「另一种宽度」复制一份相同按钮。顶栏与抽屉、页面头与页脚不得出现同义的重复操作。
 
 
 ## 工具入口
