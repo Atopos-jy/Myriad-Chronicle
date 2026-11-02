@@ -5,7 +5,7 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,10 +18,11 @@ from app.api.schemas.story import (
     ChapterOut,
     ChooseRequest,
     ChooseResult,
+    EventOut,
 )
 from app.api.schemas.world_check import EventCheckResult, WorldCheckRequest
 from app.models.character import Character
-from app.models.story import Chapter
+from app.models.story import Chapter, StoryEvent
 from app.models.user import User
 from app.models.world import World
 from app.services.character_act_service import CharacterActError
@@ -31,6 +32,9 @@ from app.services.world_check_service import EventRejected, check_event
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["story"])
+
+#: 审计类事件：请求被规则拦下、并未真正发生，不能混进事实流。
+AUDIT_EVENT_TYPES = ("rejected",)
 
 
 def _get_chapter(
@@ -42,6 +46,37 @@ def _get_chapter(
         raise HTTPException(status_code=404, detail="章节不存在")
     world = get_owned_world(chapter.world_id, user, session)
     return chapter, world
+
+
+@router.get("/worlds/{world_id}/events", response_model=ApiResponse[list[EventOut]])
+def list_events(
+    world_id: UUID,
+    event_type: str | None = Query(
+        None, alias="type", description="事件类型：story / character / world / user_choice / rejected"
+    ),
+    chapter_id: UUID | None = Query(None, description="只看某一章的事件"),
+    include_audit: bool = Query(False, description="是否包含被拒事件的审计记录"),
+    limit: int = Query(100, ge=1, le=500),
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> ApiResponse[list[EventOut]]:
+    """某世界已提交的事实事件，按保存时间倒序。
+
+    默认排除审计类型：那些请求被规则拒绝、并没有真正发生，不能当作世界事实
+    展示（见 story.spec.md 的审计约定）。需要追溯时显式传 `include_audit=true`。
+    """
+    get_owned_world(world_id, user, session)
+
+    stmt = select(StoryEvent).where(StoryEvent.world_id == world_id)
+    if event_type is not None:
+        stmt = stmt.where(StoryEvent.type == event_type)
+    elif not include_audit:
+        stmt = stmt.where(StoryEvent.type.not_in(AUDIT_EVENT_TYPES))
+    if chapter_id is not None:
+        stmt = stmt.where(StoryEvent.chapter_id == chapter_id)
+
+    stmt = stmt.order_by(StoryEvent.created_at.desc()).limit(limit)
+    return ok([EventOut.model_validate(e) for e in session.scalars(stmt).all()])
 
 
 @router.get("/worlds/{world_id}/chapters", response_model=ApiResponse[list[ChapterOut]])

@@ -41,11 +41,16 @@ class StoryOption(BaseModel):
 
 
 class EventOut(BaseModel):
-    """事件详情。"""
+    """事件详情。
+
+    `result` 是自由结构：剧情事件里会带 `world_check`（规则校验结论）与
+    `reactions`（参与角色的行动），审计事件里带校验失败的明细。
+    """
 
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    world_id: UUID
     chapter_id: UUID | None
     type: str
     trigger: dict
