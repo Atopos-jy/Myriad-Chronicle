@@ -88,8 +88,7 @@ export const CREATOR_SKIP =
 export const CREATOR_HEADER =
   'flex h-[76px] items-center gap-16 border-b border-[#c9a66e38] bg-[#0c1418f5] px-[4%] ' +
   'max-[1100px]:gap-[30px] ' +
-  'max-[760px]:h-auto max-[760px]:min-h-[70px] max-[760px]:flex-wrap max-[760px]:gap-0 ' +
-  'max-[760px]:px-5 max-[760px]:pt-4'
+  'max-[760px]:h-16 max-[760px]:gap-3 max-[760px]:px-5'
 
 /** 品牌标识：竖排印章 + 小号英文副标题 */
 export const CREATOR_BRAND =
@@ -102,25 +101,48 @@ export const CREATOR_BRAND =
   '[&>i]:text-[9px] [&>i]:text-[#cf8a6f] [&>i]:[writing-mode:vertical-rl] ' +
   'max-[760px]:[&>span]:text-[25px] max-[760px]:[&>span>small]:text-[7px]'
 
-/** 主导航：选中项下方一条金色渐变线 */
+/** 主导航：选中项下方一条金色渐变线；窄屏收起，改由抽屉承载 */
 export const CREATOR_NAV_LIST =
-  'flex self-stretch gap-9 max-[1100px]:gap-6 ' +
-  'max-[760px]:order-3 max-[760px]:h-12 max-[760px]:w-full ' +
-  'max-[760px]:justify-center max-[760px]:gap-9 ' +
+  'flex self-stretch gap-9 max-[1100px]:gap-6 max-[760px]:hidden ' +
   '[&_a]:relative [&_a]:flex [&_a]:items-center [&_a]:text-sm [&_a]:tracking-[2px] ' +
   '[&_a]:text-[#b8b6ac] [&_a:hover]:text-[#f3dfba] [&_a[aria-current]]:text-[#f3dfba] ' +
   "[&_a[aria-current]::after]:absolute [&_a[aria-current]::after]:inset-x-0 " +
   "[&_a[aria-current]::after]:bottom-0 [&_a[aria-current]::after]:h-0.5 " +
-  "[&_a[aria-current]::after]:bg-[linear-gradient(90deg,transparent,#ddbb84,transparent)] " +
-  "max-[760px]:[&_a]:text-xs"
+  '[&_a[aria-current]::after]:bg-[linear-gradient(90deg,transparent,#ddbb84,transparent)]'
 
 export const CREATOR_ACCOUNT =
   'ml-auto flex items-center gap-3.5 text-xs text-[#b5ac9d] ' +
-  'max-[1100px]:[&>span:first-child]:hidden max-[760px]:gap-1'
+  'max-[1100px]:[&>span:first-child]:hidden max-[760px]:hidden'
 
 export const CREATOR_AVATAR =
   'grid size-[33px] place-items-center rounded-full border border-[#c3a16a80] ' +
   'bg-[#b4996512] text-[#d9b783]'
+
+/** 窄屏菜单按钮：只在抽屉断点以下出现，对齐右侧 */
+export const CREATOR_MENU_BUTTON =
+  'ml-auto hidden size-10! shrink-0 items-center justify-center rounded border ' +
+  'border-[#c9a66e4d] p-0! text-[#d9b783] transition hover:bg-[#dac09114] ' +
+  'hover:text-[#f7dfb6] max-[760px]:inline-flex'
+
+/** 抽屉内导航项：整行点击，高亮当前路由 */
+export const CREATOR_DRAWER_NAV =
+  'flex flex-col gap-1 ' +
+  '[&_a]:flex [&_a]:items-center [&_a]:justify-between [&_a]:rounded-sm ' +
+  '[&_a]:px-3 [&_a]:py-3 [&_a]:text-sm [&_a]:tracking-[2px] [&_a]:text-[#b8b6ac] ' +
+  '[&_a:hover]:bg-[#dac0910f] [&_a:hover]:text-[#f3dfba] ' +
+  '[&_a[aria-current]]:bg-[#dac09114] [&_a[aria-current]]:text-[#f3dfba] ' +
+  '[&_a[aria-current]]:shadow-[inset_2px_0_0_#ddbb84]'
+
+/** 抽屉底部：当前身份与退出 */
+export const CREATOR_DRAWER_ACCOUNT =
+  'mt-6 border-t border-[#c9a66e2e] pt-5 text-xs text-[#9a9385] ' +
+  '[&_p:first-child]:mb-1 [&_p:first-child]:text-sm [&_p:first-child]:text-[#e7dfcf]'
+
+/** 抽屉内的退出按钮：整行描边，长按不误触导航 */
+export const CREATOR_DRAWER_LOGOUT =
+  'mt-4 inline-flex w-full items-center justify-center gap-2! min-h-10! rounded ' +
+  'border border-[#c9a66e3d] p-2! text-xs tracking-[2px] text-[#c8bfae] transition ' +
+  'hover:border-[#9b4837] hover:text-[#e2a38c]'
 
 // ---------------- 世界工作空间 ----------------
 
@@ -131,13 +153,14 @@ export const CREATOR_AVATAR =
  * - 桌面：`nav` 贯通两行（header、main 在右列），导轨保持完整高度；
  * - 手机：改为 `header → nav → main`，世界身份先于任务导航出现。
  *
- * 最小高度按 `100dvh - 76px`（平台顶栏）计算，观天台画布再用
+ * 最小高度按 `100dvh - 76px`（平台顶栏，手机 64px）计算，观天台画布再用
  * `calc(100dvh - 156px)` 扣掉身份栏的 80px，正好填满视口。
  */
 export const WORKSPACE_SHELL =
   'grid min-h-[calc(100dvh-76px)] grid-cols-[182px_minmax(0,1fr)] grid-rows-[auto_1fr] ' +
   "[grid-template-areas:'nav_header'_'nav_main'] " +
   'max-[1100px]:grid-cols-[150px_minmax(0,1fr)] ' +
+  'max-[760px]:min-h-[calc(100dvh-64px)] ' +
   "max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_auto_1fr] max-[760px]:[grid-template-areas:'header'_'nav'_'main']"
 
 /**
