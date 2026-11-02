@@ -124,9 +124,27 @@ export const CREATOR_AVATAR =
 
 // ---------------- 世界工作空间 ----------------
 
+/**
+ * 工作空间外壳：左侧导航栏 + 右侧「世界身份栏 + 内容列」。
+ *
+ * 右侧列顶部先完成平台顶栏（CreatorShell 的 76px），
+ * 因此最小高度按 `100dvh - 76px` 计算，内容列再减去身份栏的 80px，
+ * 观天台画布仍可用 `calc(100dvh - 156px)` 正好填满。
+ */
+export const WORKSPACE_SHELL = 'flex min-h-[calc(100dvh-76px)] max-[760px]:flex-col'
+
+/** 右侧列：身份栏在上、页面内容在下 */
+export const WORKSPACE_COLUMN = 'flex min-w-0 flex-1 flex-col'
+
+/**
+ * 世界身份栏：只负责底色、高度与分隔线，左右留白交给内部 PageContainer，
+ * 这样返回箭头与正文共享同一条左对齐基线。
+ *
+ * 桌面固定 80px —— 观天台画布按 `100dvh - 76px(平台顶栏) - 80px` 计算高度，
+ * 这里一旦被内容撑高，画布就会溢出视口。
+ */
 export const WORKSPACE_HEADER =
-  'flex min-h-20 items-center gap-5 border-b border-[#c9a66e38] bg-[#101b20] px-7 py-3 ' +
-  'max-[760px]:min-h-[85px] max-[760px]:flex-wrap max-[760px]:gap-2 max-[760px]:px-[15px]'
+  'h-20 border-b border-[#c9a66e38] bg-[#101b20] max-[760px]:h-auto'
 
 export const WORKSPACE_IDENTITY =
   '[&>span]:text-[9px] [&>span]:tracking-[3px] [&>span]:text-[#b4a382] ' +
@@ -141,20 +159,23 @@ export const WORKSPACE_CLOCK =
   'max-[760px]:flex-col max-[760px]:items-end max-[760px]:gap-1 max-[760px]:text-[10px] ' +
   'max-[760px]:[&>span]:px-1.5 max-[760px]:[&>span]:py-0.5 max-[760px]:[&>span]:text-[8px]'
 
-export const WORKSPACE_BODY =
-  'grid min-h-[calc(100dvh-156px)] grid-cols-[182px_minmax(0,1fr)] ' +
-  'max-[1100px]:grid-cols-[150px_minmax(0,1fr)] ' +
-  'max-[760px]:flex max-[760px]:min-h-0 max-[760px]:flex-col'
+/** 世界身份栏内的排布：与页面内容共用同一 PageContainer 留白 */
+export const WORKSPACE_HEADER_ROW =
+  'flex h-full items-center gap-5 ' +
+  'max-[760px]:h-auto max-[760px]:min-h-[85px] max-[760px]:flex-wrap max-[760px]:gap-2 ' +
+  'max-[760px]:py-3'
 
 /**
  * 侧栏导航项。未开放项（span）与可用项（a）共用外观，
  * `[&>a.active]` 对应 NavLink 自动加的 active 类。
+ *
+ * 宽度固定为 182px（窄屏 150px），作为外壳的完整高度导轨与右侧列并列。
  */
 export const WORKSPACE_SIDEBAR =
-  'flex flex-col gap-1.5 border-r border-[#c9a66e38] bg-[#101a1f] px-3 pt-[26px] pb-5 ' +
+  'flex w-[182px] shrink-0 flex-col gap-1.5 border-r border-[#c9a66e38] bg-[#101a1f] px-3 pt-[26px] pb-5 ' +
   '[&>p]:mx-2.5 [&>p]:mt-0 [&>p]:mb-4 [&>p]:text-[10px] [&>p]:tracking-[2px] [&>p]:text-[#8e9a95] ' +
-  'max-[1100px]:px-[7px] ' +
-  'max-[760px]:flex-row max-[760px]:gap-1 max-[760px]:overflow-x-auto ' +
+  'max-[1100px]:w-[150px] max-[1100px]:px-[7px] ' +
+  'max-[760px]:w-full max-[760px]:flex-row max-[760px]:gap-1 max-[760px]:overflow-x-auto ' +
   'max-[760px]:border-r-0 max-[760px]:border-b max-[760px]:border-[#c9a66e38] ' +
   'max-[760px]:px-2.5 max-[760px]:py-1.5 max-[760px]:[&>p]:hidden'
 
@@ -181,7 +202,7 @@ export const WORKSPACE_SIDEBAR_FOOTER =
   'mt-auto px-[15px] pt-[35px] text-[11px] leading-[2.2] tracking-[4px] text-[#a3916f] ' +
   'max-[760px]:hidden'
 
-export const WORKSPACE_MAIN = 'min-w-0 bg-[#0c151a]'
+export const WORKSPACE_MAIN = 'min-w-0 flex-1 bg-[#0c151a]'
 
 // ---------------- 工作空间内的普通内容页（天机录等） ----------------
 

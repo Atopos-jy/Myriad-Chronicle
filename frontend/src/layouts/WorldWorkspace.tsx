@@ -2,18 +2,21 @@ import { ArrowLeft, RefreshCw } from 'lucide-react'
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
+import { PageContainer } from '@/components/ui/PageContainer'
 import {
   CREATOR_EMPTY,
   CREATOR_ERROR,
   CREATOR_ICON_BUTTON,
   CREATOR_OUTLINE_BUTTON,
-  WORKSPACE_BODY,
   WORKSPACE_CLOCK,
+  WORKSPACE_COLUMN,
   WORKSPACE_HEADER,
+  WORKSPACE_HEADER_ROW,
   WORKSPACE_IDENTITY,
   WORKSPACE_MAIN,
   WORKSPACE_NAV_ITEM,
   WORKSPACE_NAV_SOON,
+  WORKSPACE_SHELL,
   WORKSPACE_SIDEBAR,
   WORKSPACE_SIDEBAR_FOOTER,
 } from '@/constants/creator-theme'
@@ -56,67 +59,72 @@ function WorkspaceContent({ worldId }: { worldId: string | undefined }) {
   const base = `/worlds/${data.world.id}`
 
   return (
-    <div>
-      <header className={WORKSPACE_HEADER}>
-        <Link to="/worlds" className={CREATOR_ICON_BUTTON} aria-label="返回我的世界">
-          <ArrowLeft size={19} />
-        </Link>
-        <div className={WORKSPACE_IDENTITY}>
-          <span>万象境 / 此间天地</span>
-          <h1>{data.world.name}</h1>
+    <div className={WORKSPACE_SHELL}>
+      <nav className={WORKSPACE_SIDEBAR} aria-label="世界导航">
+        <p>观世界 · 察众生</p>
+        {WORLD_WORKSPACE_NAV.map((item) =>
+          item.soon ? (
+            <span className={WORKSPACE_NAV_SOON} key={item.segment} aria-disabled="true">
+              <item.icon size={19} strokeWidth={1.4} aria-hidden />
+              <span>{item.label}</span>
+              <small>待开放</small>
+            </span>
+          ) : (
+            <NavLink
+              key={item.segment}
+              to={item.segment ? `${base}/${item.segment}` : base}
+              end
+              className={WORKSPACE_NAV_ITEM}
+            >
+              <item.icon size={19} strokeWidth={1.4} aria-hidden />
+              <span>{item.label}</span>
+            </NavLink>
+          ),
+        )}
+        <div className={WORKSPACE_SIDEBAR_FOOTER}>
+          天地先行
+          <br />
+          故事随后
         </div>
-        <div className={WORKSPACE_CLOCK}>
-          <span>静观模式</span>
-          <p>{worldTime(data.world)}</p>
-        </div>
-        <Button
-          variant="plain"
-          className={CREATOR_ICON_BUTTON}
-          aria-label="刷新世界记录"
-          disabled={loading}
-          onClick={() => void reload()}
-        >
-          <RefreshCw size={17} aria-hidden />
-        </Button>
-      </header>
+      </nav>
 
-      {error && (
-        <div className={CREATOR_ERROR} role="alert">
-          {error}
-          <Button variant="plain" onClick={() => void reload()}>
-            重试刷新
-          </Button>
-        </div>
-      )}
+      <div className={WORKSPACE_COLUMN}>
+        <header className={WORKSPACE_HEADER}>
+          {/* 用与正文相同的容器收口左右留白，返回箭头与内容左边界对齐 */}
+          <PageContainer className={WORKSPACE_HEADER_ROW}>
+            <Link to="/worlds" className={CREATOR_ICON_BUTTON} aria-label="返回我的世界">
+              <ArrowLeft size={19} />
+            </Link>
+            <div className={WORKSPACE_IDENTITY}>
+              <span>万象境 / 此间天地</span>
+              <h1>{data.world.name}</h1>
+            </div>
+            <div className={WORKSPACE_CLOCK}>
+              <span>静观模式</span>
+              <p>{worldTime(data.world)}</p>
+            </div>
+            <Button
+              variant="plain"
+              className={CREATOR_ICON_BUTTON}
+              aria-label="刷新世界记录"
+              disabled={loading}
+              onClick={() => void reload()}
+            >
+              <RefreshCw size={17} aria-hidden />
+            </Button>
+          </PageContainer>
+        </header>
 
-      <div className={WORKSPACE_BODY}>
-        <nav className={WORKSPACE_SIDEBAR} aria-label="世界导航">
-          <p>观世界 · 察众生</p>
-          {WORLD_WORKSPACE_NAV.map((item) =>
-            item.soon ? (
-              <span className={WORKSPACE_NAV_SOON} key={item.segment} aria-disabled="true">
-                <item.icon size={19} strokeWidth={1.4} aria-hidden />
-                <span>{item.label}</span>
-                <small>待开放</small>
-              </span>
-            ) : (
-              <NavLink
-                key={item.segment}
-                to={item.segment ? `${base}/${item.segment}` : base}
-                end
-                className={WORKSPACE_NAV_ITEM}
-              >
-                <item.icon size={19} strokeWidth={1.4} aria-hidden />
-                <span>{item.label}</span>
-              </NavLink>
-            ),
-          )}
-          <div className={WORKSPACE_SIDEBAR_FOOTER}>
-            天地先行
-            <br />
-            故事随后
-          </div>
-        </nav>
+        {error && (
+          <PageContainer className="pt-4">
+            <div className={CREATOR_ERROR} role="alert">
+              {error}
+              <Button variant="plain" onClick={() => void reload()}>
+                重试刷新
+              </Button>
+            </div>
+          </PageContainer>
+        )}
 
         <div className={WORKSPACE_MAIN}>
           <Outlet context={context} />
