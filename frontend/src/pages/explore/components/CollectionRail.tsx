@@ -6,7 +6,7 @@ import { WORLD_COLLECTIONS } from '@/constants/world'
 
 export function CollectionRail() {
   return (
-    <section className="mt-10">
+    <section id="collections" className="mt-10">
       <div className="mb-4 flex items-baseline gap-3">
         <h2 className="text-xl font-semibold tracking-[4px] text-[#eadbc2]">编辑推荐</h2>
         <span className="text-xs text-[#8e9a95]">按题材直达，内容运营位后续接入</span>

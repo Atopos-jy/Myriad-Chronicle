@@ -2,13 +2,11 @@
 
 import { Link } from 'react-router-dom'
 
-import { Button } from '@/components/ui/Button'
 import { genreCover, genreLabel } from '@/constants/world'
 import type { WorldListItem } from '@/types/domain'
 
 interface WorldCardProps {
   world: WorldListItem
-  onDelete: (world: WorldListItem) => void
 }
 
 function formatDate(iso: string): string {
@@ -22,7 +20,7 @@ const CARD =
   'hover:shadow-[0_12px_28px_-18px_#000000cc] ' +
   'motion-reduce:hover:translate-y-0'
 
-export function WorldCard({ world, onDelete }: WorldCardProps) {
+export function WorldCard({ world }: WorldCardProps) {
   return (
     <Link to={`/worlds/${world.id}`} className={CARD}>
       {/* 封面：暂用题材渐变，接入真实封面后替换这一层背景 */}
@@ -34,24 +32,6 @@ export function WorldCard({ world, onDelete }: WorldCardProps) {
         <span className="absolute top-2.5 left-2.5 rounded-[2px] border border-[#c9a66e4d] bg-[#0c1418cc] px-1.5 py-0.5 text-[10px] tracking-wider text-[#dcc8a6]">
           {genreLabel(world.genre)}
         </span>
-        <span className="absolute bottom-2.5 left-2.5 text-[10px] tracking-[0.18em] text-[#f0e6d3cc]">
-          {world.character_count} 位角色
-        </span>
-
-        {/* 删除：保留原有能力，悬停时出现在右上角 */}
-        <Button
-          variant="plain"
-          type="button"
-          onClick={(e) => {
-            // 阻止冒泡，否则会触发 Link 的跳转
-            e.preventDefault()
-            e.stopPropagation()
-            onDelete(world)
-          }}
-          className="absolute top-2 right-2 hidden min-h-6! rounded-[2px] border border-[#c9a66e4d] bg-[#0c1418e6] px-1.5! py-0.5! text-[10px] text-[#b3bcb4] hover:text-[#e3a592] group-hover:block"
-        >
-          删除
-        </Button>
       </div>
 
       <div className="p-3">

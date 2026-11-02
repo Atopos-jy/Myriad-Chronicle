@@ -1,4 +1,6 @@
-/** 诸天万界卡片流：标题、加载、空态与网格。 */
+/** 诸天万界卡片流：标题、加载、空态与网格。发现页只读，不提供管理动作。 */
+
+import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { Empty, Loading } from '@/components/ui/Feedback'
@@ -13,9 +15,7 @@ interface WorldGridSectionProps {
   loading: boolean
   /** 是否处于筛选 / 排序状态，决定空态文案与「清除筛选」入口 */
   filtering: boolean
-  onCreate: () => void
   onClearFilters: () => void
-  onDelete: (world: WorldListItem) => void
 }
 
 export function WorldGridSection({
@@ -23,9 +23,7 @@ export function WorldGridSection({
   worlds,
   loading,
   filtering,
-  onCreate,
   onClearFilters,
-  onDelete,
 }: WorldGridSectionProps) {
   return (
     <section id="world-grid" className="mt-2">
@@ -33,23 +31,20 @@ export function WorldGridSection({
         <div className="flex items-baseline gap-3">
           <h2 className="text-xl font-semibold tracking-[4px] text-[#eadbc2]">{title}</h2>
           <span className="text-xs text-[#8e9a95]">
-            {filtering ? `筛选出 ${worlds.length} 个世界` : `共 ${worlds.length} 个世界`}
+            {filtering ? `筛选出 ${worlds.length} 方天地` : `可访问 ${worlds.length} 方天地`}
           </span>
         </div>
-        <Button variant="plain" className={CREATOR_OUTLINE_BUTTON} onClick={onCreate}>
-          新建世界
-        </Button>
       </div>
 
       {loading ? (
         <Loading />
       ) : worlds.length === 0 ? (
         <Empty
-          title={filtering ? '没有符合条件的世界' : '还没有世界'}
+          title={filtering ? '没有符合条件的世界' : '暂无公开展示的世界'}
           hint={
             filtering
               ? '换个题材或清空搜索词试试'
-              : '创建第一个故事世界，开始塑造其中的角色与剧情'
+              : '公开发现依赖发布与授权契约，接入前这里只呈现你可访问的世界'
           }
           action={
             filtering ? (
@@ -57,16 +52,16 @@ export function WorldGridSection({
                 查看全部
               </Button>
             ) : (
-              <Button variant="plain" className={CREATOR_OUTLINE_BUTTON} onClick={onCreate}>
-                新建世界
-              </Button>
+              <Link to="/worlds" className={CREATOR_OUTLINE_BUTTON}>
+                去我的世界
+              </Link>
             )
           }
         />
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
           {worlds.map((world) => (
-            <WorldCard key={world.id} world={world} onDelete={onDelete} />
+            <WorldCard key={world.id} world={world} />
           ))}
         </div>
       )}

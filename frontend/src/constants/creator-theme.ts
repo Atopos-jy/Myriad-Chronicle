@@ -272,9 +272,6 @@ export const EDITOR_HEADING =
   '[&>p:last-child]:text-[#9ba5a4] [&>p:last-child]:wrap-anywhere ' +
   'max-[600px]:[&_h1]:text-[28px]'
 
-export const EDITOR_BACK =
-  'mb-7 inline-flex items-center gap-2 text-xs text-[#b8b6ac]'
-
 export const EDITOR_FORM =
   'min-w-0 rounded-[5px] border border-[#c9a66e38] bg-[#111c21] p-[26px] max-[600px]:p-4 ' +
   '[&_fieldset]:m-0 [&_fieldset]:min-w-0 [&_fieldset]:border-0 [&_fieldset]:p-0 ' +

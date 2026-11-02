@@ -87,3 +87,16 @@ export const WORLD_COLLECTIONS: WorldCollection[] = [
     cover: 'linear-gradient(120deg,#4b4157 0%,#7a6a8c 55%,#c3b2d2 100%)',
   },
 ]
+
+/**
+ * 创世殿的四步流程（设计文档 5.3）。
+ *
+ * `ready` 表示当前表单已能完成的部分；后续步骤依赖角色与关系的联合创建契约，
+ * 这里只做说明，不伪装成已经可用。
+ */
+export const GENESIS_STEPS: Array<{ title: string; hint: string; ready: boolean }> = [
+  { title: '天地初定', hint: '名称、题材、时代与背景', ready: true },
+  { title: '立下天道', hint: '世界规则、力量体系与约束', ready: true },
+  { title: '孕育众生', hint: '初始角色、人格、目标与关系', ready: false },
+  { title: '开启纪元', hint: '确认设定并进入观天台', ready: true },
+]

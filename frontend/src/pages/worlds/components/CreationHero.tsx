@@ -48,7 +48,7 @@ export function CreationHero({ onCreate, worldCount, characterCount }: Props) {
           className={`${CREATOR_GOLD_BUTTON} mt-6!`}
           onClick={onCreate}
         >
-          <Sparkles size={16} aria-hidden /> 创造一个世界 <ArrowRight size={17} aria-hidden />
+          <Sparkles size={16} aria-hidden /> 前往创世殿 <ArrowRight size={17} aria-hidden />
         </Button>
         <div className="mt-6 flex items-center gap-[22px] text-[11px] text-[#bdb5a7] [&_b]:mr-[7px] [&_b]:font-serif [&_b]:text-2xl [&_b]:font-normal [&_b]:text-[#ead4b4] [&_i]:h-5 [&_i]:w-px [&_i]:bg-[#c9a66e38]">
           <span>

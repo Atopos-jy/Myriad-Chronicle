@@ -1,14 +1,14 @@
 /**
  * 诸天万界：公共发现页（框架版）。
  *
- * 视觉与造境其余页面一致（墨色底 + 暖金描边），筛选按设计文档 5.1
- * 收在 Hero 下方的紧凑筛选条里，不再使用大面积常驻分类侧栏。
+ * 职责只有「发现」：不提供创建入口，也不承载删除等私人管理操作，
+ * 那些属于我的世界与创世殿。筛选按设计文档 5.1 收在 Hero 下方的紧凑筛选条里，
  * 分类与搜索都由 URL 参数驱动（?genre= / ?sort= / ?q=），便于分享与回退。
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Search, SlidersHorizontal } from 'lucide-react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { ErrorBar } from '@/components/ui/Feedback'
@@ -17,7 +17,6 @@ import { PageContainer } from '@/components/ui/PageContainer'
 import { CREATOR_SEARCH, CREATOR_SEARCH_INPUT, CREATOR_SELECT } from '@/constants/creator-theme'
 import { DISCOVER_SORTS } from '@/constants/navigation'
 import { GENRE_OPTIONS, genreLabel } from '@/constants/world'
-import { useConfirm } from '@/hooks/useConfirm'
 import { worldsApi } from '@/services/worlds'
 import type { WorldListItem } from '@/types/domain'
 
@@ -33,8 +32,6 @@ const SORT_BUTTON =
   'min-h-8! rounded-[3px] border px-[11px]! py-1.5! text-[11px] tracking-[1px] transition '
 
 export function ExplorePage() {
-  const navigate = useNavigate()
-  const { confirm, confirmationDialog } = useConfirm()
   const [params, setParams] = useSearchParams()
   const [worlds, setWorlds] = useState<WorldListItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -70,16 +67,6 @@ export function ExplorePage() {
 
   const clearFilters = () => setParams(new URLSearchParams(), { replace: true })
 
-  const handleDelete = async (world: WorldListItem) => {
-    if (!(await confirm(`确定删除世界「${world.name}」？其下角色与关系会一并删除。`))) return
-    try {
-      await worldsApi.remove(world.id)
-      setWorlds((prev) => prev.filter((w) => w.id !== world.id))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '删除失败')
-    }
-  }
-
   /** 筛选与排序都在前端完成；世界列表已按 owner 过滤，量级不大 */
   const visible = useMemo(() => {
     let list = worlds
@@ -107,9 +94,9 @@ export function ExplorePage() {
   return (
     <PageContainer width="wide" className="pt-6 pb-14">
       <p className="mb-4 text-[11px] leading-[1.9] text-[#8e9a95]">
-        当前展示你可访问的世界；公开世界发现功能将在权限与发布机制确定后接入。
+        公开展示依赖发布与授权契约，尚未接入；此处暂列你可访问的世界，仅作预览。
       </p>
-      <DiscoveryHero onCreate={() => navigate('/worlds/new')} />
+      <DiscoveryHero />
 
       <div className={FILTER_BAR}>
         <div className={`${CREATOR_SEARCH} max-[760px]:w-full`}>
@@ -127,7 +114,7 @@ export function ExplorePage() {
         <div className="flex items-center gap-[9px] text-[#b7b5aa]">
           <SlidersHorizontal size={15} aria-hidden />
           <Select
-        tone="dark"
+            tone="dark"
             unstyled
             aria-label="世界题材"
             className={CREATOR_SELECT}
@@ -161,7 +148,7 @@ export function ExplorePage() {
 
         <div className="ml-auto flex items-center gap-4 max-[760px]:ml-0">
           <span className="text-[11px] text-[#89928f] max-[760px]:text-[10px]">
-            {filtering ? `筛选出 ${visible.length} 个世界` : `共 ${visible.length} 个世界`}
+            {filtering ? `筛选出 ${visible.length} 方天地` : `可访问 ${visible.length} 方天地`}
           </span>
           {filtering && (
             <Button
@@ -186,14 +173,10 @@ export function ExplorePage() {
         worlds={visible}
         loading={loading}
         filtering={filtering}
-        onCreate={() => navigate('/worlds/new')}
         onClearFilters={clearFilters}
-        onDelete={(world) => void handleDelete(world)}
       />
 
       <CollectionRail />
-
-      {confirmationDialog}
     </PageContainer>
   )
 }

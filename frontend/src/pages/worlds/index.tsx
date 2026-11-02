@@ -103,23 +103,16 @@ export function MyWorldsPage() {
       <PageContainer width="wide" className="pt-9 pb-0 max-[760px]:pt-[27px]">
         <section aria-labelledby="my-worlds-title">
           <header className="flex items-center justify-between gap-[18px] max-[760px]:gap-3">
-          <div>
-            <p className={CREATOR_EYEBROW}>THE WORLDS YOU CREATED</p>
-            <h2
-              id="my-worlds-title"
-              className="mt-[9px] mb-0 text-[25px] font-medium tracking-[4px] max-[760px]:text-[23px] [&>span]:ml-3.5 [&>span]:text-[11px] [&>span]:font-normal [&>span]:tracking-[1px] [&>span]:text-[#929b98] max-[760px]:[&>span]:hidden"
-            >
-              我的世界 <span>由你开辟，各自生长</span>
-            </h2>
-          </div>
-          <Button
-            variant="plain"
-            className={CREATOR_OUTLINE_BUTTON}
-            onClick={() => navigate('/worlds/new')}
-          >
-            <Plus size={16} aria-hidden /> 开辟新天地
-          </Button>
-        </header>
+            <div>
+              <p className={CREATOR_EYEBROW}>THE WORLDS YOU CREATED</p>
+              <h2
+                id="my-worlds-title"
+                className="mt-[9px] mb-0 text-[25px] font-medium tracking-[4px] max-[760px]:text-[23px] [&>span]:ml-3.5 [&>span]:text-[11px] [&>span]:font-normal [&>span]:tracking-[1px] [&>span]:text-[#929b98] max-[760px]:[&>span]:hidden"
+              >
+                我的世界 <span>由你开辟，各自生长</span>
+              </h2>
+            </div>
+          </header>
 
         <div className="my-6 flex items-center gap-[18px] border-b border-[#c9a66e23] pb-5 max-[760px]:flex-wrap max-[760px]:gap-3">
           <div className={`${CREATOR_SEARCH} max-[760px]:w-full`}>
@@ -174,7 +167,7 @@ export function MyWorldsPage() {
                 />
               ))}
 
-              {!keyword && !genre && (
+              {!visible.length && !keyword && !genre && (
                 <Button
                   variant="plain"
                   className="flex h-full! min-h-[360px]! flex-col items-center justify-center rounded-[5px] border border-dashed border-[#a78b6054] bg-[radial-gradient(ellipse_at_50%_45%,#ae8a4910,transparent_70%)] text-[#baac95] whitespace-normal hover:border-[#d4b782] hover:bg-[#c4ab7808] max-[760px]:min-h-[290px]! [&>span]:mb-5 [&>span]:grid [&>span]:size-[60px] [&>span]:place-items-center [&>span]:rounded-full [&>span]:border [&>span]:border-[#b5966150] [&>span]:text-[#d4b782] [&_strong]:text-[21px] [&_strong]:font-normal [&_strong]:tracking-[4px] [&_small]:mt-3 [&_small]:text-xs [&_small]:text-[#8e9b99] [&_em]:mt-7 [&_em]:flex [&_em]:items-center [&_em]:gap-2 [&_em]:text-[11px] [&_em]:not-italic [&_em]:text-[#d4b782]"
@@ -183,10 +176,10 @@ export function MyWorldsPage() {
                   <span>
                     <Plus size={26} strokeWidth={1} aria-hidden />
                   </span>
-                  <strong>下一方天地</strong>
-                  <small>一缕念想，也能成为一个世界</small>
+                  <strong>尚无世界</strong>
+                  <small>天地未定，先为自己的第一方世界落笔</small>
                   <em>
-                    开始创世 <Plus size={13} aria-hidden />
+                    前往创世殿 <Plus size={13} aria-hidden />
                   </em>
                 </Button>
               )}
