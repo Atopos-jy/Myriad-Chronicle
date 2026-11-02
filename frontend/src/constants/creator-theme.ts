@@ -125,16 +125,20 @@ export const CREATOR_AVATAR =
 // ---------------- 世界工作空间 ----------------
 
 /**
- * 工作空间外壳：左侧导航栏 + 右侧「世界身份栏 + 内容列」。
+ * 工作空间外壳：左侧导航导轨 + 右侧「世界身份栏 + 内容列」。
  *
- * 右侧列顶部先完成平台顶栏（CreatorShell 的 76px），
- * 因此最小高度按 `100dvh - 76px` 计算，内容列再减去身份栏的 80px，
- * 观天台画布仍可用 `calc(100dvh - 156px)` 正好填满。
+ * 用 grid 区域描述三种元素的相对位置，而不依赖 DOM 顺序：
+ * - 桌面：`nav` 贯通两行（header、main 在右列），导轨保持完整高度；
+ * - 手机：改为 `header → nav → main`，世界身份先于任务导航出现。
+ *
+ * 最小高度按 `100dvh - 76px`（平台顶栏）计算，观天台画布再用
+ * `calc(100dvh - 156px)` 扣掉身份栏的 80px，正好填满视口。
  */
-export const WORKSPACE_SHELL = 'flex min-h-[calc(100dvh-76px)] max-[760px]:flex-col'
-
-/** 右侧列：身份栏在上、页面内容在下 */
-export const WORKSPACE_COLUMN = 'flex min-w-0 flex-1 flex-col'
+export const WORKSPACE_SHELL =
+  'grid min-h-[calc(100dvh-76px)] grid-cols-[182px_minmax(0,1fr)] grid-rows-[auto_1fr] ' +
+  "[grid-template-areas:'nav_header'_'nav_main'] " +
+  'max-[1100px]:grid-cols-[150px_minmax(0,1fr)] ' +
+  "max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_auto_1fr] max-[760px]:[grid-template-areas:'header'_'nav'_'main']"
 
 /**
  * 世界身份栏：只负责底色、高度与分隔线，左右留白交给内部 PageContainer，
@@ -144,7 +148,7 @@ export const WORKSPACE_COLUMN = 'flex min-w-0 flex-1 flex-col'
  * 这里一旦被内容撑高，画布就会溢出视口。
  */
 export const WORKSPACE_HEADER =
-  'h-20 border-b border-[#c9a66e38] bg-[#101b20] max-[760px]:h-auto'
+  'h-20 border-b border-[#c9a66e38] bg-[#101b20] [grid-area:header] max-[760px]:h-auto'
 
 export const WORKSPACE_IDENTITY =
   '[&>span]:text-[9px] [&>span]:tracking-[3px] [&>span]:text-[#b4a382] ' +
@@ -172,7 +176,7 @@ export const WORKSPACE_HEADER_ROW =
  * 宽度固定为 182px（窄屏 150px），作为外壳的完整高度导轨与右侧列并列。
  */
 export const WORKSPACE_SIDEBAR =
-  'flex w-[182px] shrink-0 flex-col gap-1.5 border-r border-[#c9a66e38] bg-[#101a1f] px-3 pt-[26px] pb-5 ' +
+  'flex w-[182px] shrink-0 flex-col gap-1.5 [grid-area:nav] border-r border-[#c9a66e38] bg-[#101a1f] px-3 pt-[26px] pb-5 ' +
   '[&>p]:mx-2.5 [&>p]:mt-0 [&>p]:mb-4 [&>p]:text-[10px] [&>p]:tracking-[2px] [&>p]:text-[#8e9a95] ' +
   'max-[1100px]:w-[150px] max-[1100px]:px-[7px] ' +
   'max-[760px]:w-full max-[760px]:flex-row max-[760px]:gap-1 max-[760px]:overflow-x-auto ' +
@@ -202,7 +206,7 @@ export const WORKSPACE_SIDEBAR_FOOTER =
   'mt-auto px-[15px] pt-[35px] text-[11px] leading-[2.2] tracking-[4px] text-[#a3916f] ' +
   'max-[760px]:hidden'
 
-export const WORKSPACE_MAIN = 'min-w-0 flex-1 bg-[#0c151a]'
+export const WORKSPACE_MAIN = 'min-w-0 bg-[#0c151a] [grid-area:main]'
 
 // ---------------- 工作空间内的普通内容页（天机录等） ----------------
 

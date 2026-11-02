@@ -9,7 +9,6 @@ import {
   CREATOR_ICON_BUTTON,
   CREATOR_OUTLINE_BUTTON,
   WORKSPACE_CLOCK,
-  WORKSPACE_COLUMN,
   WORKSPACE_HEADER,
   WORKSPACE_HEADER_ROW,
   WORKSPACE_IDENTITY,
@@ -88,33 +87,33 @@ function WorkspaceContent({ worldId }: { worldId: string | undefined }) {
         </div>
       </nav>
 
-      <div className={WORKSPACE_COLUMN}>
-        <header className={WORKSPACE_HEADER}>
-          {/* 用与正文相同的容器收口左右留白，返回箭头与内容左边界对齐 */}
-          <PageContainer className={WORKSPACE_HEADER_ROW}>
-            <Link to="/worlds" className={CREATOR_ICON_BUTTON} aria-label="返回我的世界">
-              <ArrowLeft size={19} />
-            </Link>
-            <div className={WORKSPACE_IDENTITY}>
-              <span>万象境 / 此间天地</span>
-              <h1>{data.world.name}</h1>
-            </div>
-            <div className={WORKSPACE_CLOCK}>
-              <span>静观模式</span>
-              <p>{worldTime(data.world)}</p>
-            </div>
-            <Button
-              variant="plain"
-              className={CREATOR_ICON_BUTTON}
-              aria-label="刷新世界记录"
-              disabled={loading}
-              onClick={() => void reload()}
-            >
-              <RefreshCw size={17} aria-hidden />
-            </Button>
-          </PageContainer>
-        </header>
+      <header className={WORKSPACE_HEADER}>
+        {/* 用与正文相同的容器收口左右留白，返回箭头与内容左边界对齐 */}
+        <PageContainer className={WORKSPACE_HEADER_ROW}>
+          <Link to="/worlds" className={CREATOR_ICON_BUTTON} aria-label="返回我的世界">
+            <ArrowLeft size={19} />
+          </Link>
+          <div className={WORKSPACE_IDENTITY}>
+            <span>万象境 / 此间天地</span>
+            <h1>{data.world.name}</h1>
+          </div>
+          <div className={WORKSPACE_CLOCK}>
+            <span>静观模式</span>
+            <p>{worldTime(data.world)}</p>
+          </div>
+          <Button
+            variant="plain"
+            className={CREATOR_ICON_BUTTON}
+            aria-label="刷新世界记录"
+            disabled={loading}
+            onClick={() => void reload()}
+          >
+            <RefreshCw size={17} aria-hidden />
+          </Button>
+        </PageContainer>
+      </header>
 
+      <div className={WORKSPACE_MAIN}>
         {error && (
           <PageContainer className="pt-4">
             <div className={CREATOR_ERROR} role="alert">
@@ -125,10 +124,7 @@ function WorkspaceContent({ worldId }: { worldId: string | undefined }) {
             </div>
           </PageContainer>
         )}
-
-        <div className={WORKSPACE_MAIN}>
-          <Outlet context={context} />
-        </div>
+        <Outlet context={context} />
       </div>
     </div>
   )
