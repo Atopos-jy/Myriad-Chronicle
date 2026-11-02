@@ -9,6 +9,7 @@ import { ExplorePage } from '@/pages/explore'
 import { ObservatoryPage } from '@/pages/observatory'
 import { WorldCreatePage } from '@/pages/world-create'
 import { WorldCharactersPage } from '@/pages/world-characters'
+import { CharacterProfilePage } from '@/pages/character-profile'
 import { WorldEventsPage } from '@/pages/world-events'
 import { WorldSettingsPage } from '@/pages/world-settings'
 import { NotFoundPage } from '@/pages/not-found'
@@ -39,6 +40,7 @@ function App() {
             <Route path="worlds/:worldId" element={<WorldWorkspace />}>
               <Route index element={<ObservatoryPage />} />
               <Route path="characters" element={<WorldCharactersPage />} />
+              <Route path="characters/:characterId" element={<CharacterProfilePage />} />
               <Route path="events" element={<WorldEventsPage />} />
               <Route path="settings" element={<WorldSettingsPage />} />
             </Route>

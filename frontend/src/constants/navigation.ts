@@ -25,10 +25,19 @@ export const PLATFORM_NAV = [
  * 三个尚未注册路由的入口用 `soon` 标记：渲染成不可点的 span，
  * 不伪装成可用模块。山河志统一地点、地理与势力（设计文档 5.6），
  * 目标路由是 `/atlas`，早期 `/factions` 规划不再保留。
+ *
+ * `nested` 表示该入口有自己的子路由（如人物档案 `/characters/:id`），
+ * 匹配时不要求路径完全结束，子页面仍归属同一个导航项。
  */
-export const WORLD_WORKSPACE_NAV: Array<{ label: string; segment: string; icon: LucideIcon; soon?: boolean }> = [
+export const WORLD_WORKSPACE_NAV: Array<{
+  label: string
+  segment: string
+  icon: LucideIcon
+  soon?: boolean
+  nested?: boolean
+}> = [
   { label: '观天台', segment: '', icon: Compass },
-  { label: '众生谱', segment: 'characters', icon: Users },
+  { label: '众生谱', segment: 'characters', icon: Users, nested: true },
   { label: '山河志', segment: 'atlas', icon: MapIcon, soon: true },
   { label: '天机录', segment: 'events', icon: ScrollText },
   { label: '命运长河', segment: 'timeline', icon: History, soon: true },

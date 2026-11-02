@@ -72,7 +72,7 @@ function WorkspaceContent({ worldId }: { worldId: string | undefined }) {
             <NavLink
               key={item.segment}
               to={item.segment ? `${base}/${item.segment}` : base}
-              end
+              end={!item.nested}
               className={WORKSPACE_NAV_ITEM}
             >
               <item.icon size={19} strokeWidth={1.4} aria-hidden />

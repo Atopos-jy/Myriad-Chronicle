@@ -1,8 +1,10 @@
+import { Link } from 'react-router-dom'
+
+import { CharacterMemories } from '@/components/character/CharacterMemories'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs'
 import type { Character } from '@/types/domain'
-import { CharacterMemories } from './CharacterMemories'
 
 interface Props {
   worldId: string
@@ -23,14 +25,25 @@ const FACT_VALUE_CLASS = 'm-0 whitespace-pre-wrap'
 
 export function CharacterQuickView({ worldId, character, onClose, onEdit }: Props) {
   const { identity, personality } = character
+  const archivePath = `/worlds/${worldId}/characters/${character.id}`
 
   return (
     <Modal
       open
       title={character.name}
-      subtitle="人物快速档案"
+      subtitle="人物快览 · 完整档案另开一页"
       onClose={onClose}
-      footer={<Button onClick={onEdit}>编辑角色</Button>}
+      footer={
+        <>
+          <Link
+            to={archivePath}
+            className="mr-auto inline-flex items-center rounded px-1 py-2 text-sm text-stone-600 transition hover:text-stone-900"
+          >
+            查看完整档案 →
+          </Link>
+          <Button onClick={onEdit}>编辑角色</Button>
+        </>
+      }
     >
       <Tabs
         defaultValue="profile"
