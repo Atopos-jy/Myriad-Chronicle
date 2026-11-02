@@ -12,6 +12,7 @@ from app.api.routes import (
     characters_router,
     chat_router,
     memory_router,
+    places_router,
     relationships_router,
     story_router,
     worlds_router,
@@ -55,6 +56,7 @@ for router in (
     relationships_router,
     memory_router,
     agent_router,
+    places_router,
     story_router,
 ):
     app.include_router(router, prefix=settings.API_PREFIX)

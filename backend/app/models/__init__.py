@@ -10,6 +10,7 @@ from app.models.character import (
     CharacterRuntimeState,
 )
 from app.models.memory import CharacterMemory
+from app.models.place import Place
 from app.models.relationship import CharacterRelationship
 from app.models.story import Chapter, Ending, StoryBranch, StoryEvent, WorldSnapshot
 from app.models.user import User
@@ -28,6 +29,7 @@ __all__ = [
     "CharacterRuntimeState",
     "Chapter",
     "Ending",
+    "Place",
     "StoryBranch",
     "StoryEvent",
     "WorldSnapshot",
