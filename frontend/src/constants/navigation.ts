@@ -5,7 +5,7 @@
  * 样式由外壳与页面决定，这样换视觉不用动这里。
  */
 
-import { BookOpen, Clock, Compass, Flame, History, Layers3, ScrollText, Settings2, Sparkles, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, Clock, Compass, Flame, History, Map as MapIcon, ScrollText, Settings2, Sparkles, Users, type LucideIcon } from 'lucide-react'
 
 /**
  * 平台顶栏主导航：全站唯一一份。
@@ -19,11 +19,18 @@ export const PLATFORM_NAV = [
   { to: '/worlds/new', label: '创世殿' },
 ]
 
+/**
+ * 世界工作空间的任务导航，顺序与设计文档 4.4 一致。
+ *
+ * 三个尚未注册路由的入口用 `soon` 标记：渲染成不可点的 span，
+ * 不伪装成可用模块。山河志统一地点、地理与势力（设计文档 5.6），
+ * 目标路由是 `/atlas`，早期 `/factions` 规划不再保留。
+ */
 export const WORLD_WORKSPACE_NAV: Array<{ label: string; segment: string; icon: LucideIcon; soon?: boolean }> = [
   { label: '观天台', segment: '', icon: Compass },
   { label: '众生谱', segment: 'characters', icon: Users },
+  { label: '山河志', segment: 'atlas', icon: MapIcon, soon: true },
   { label: '天机录', segment: 'events', icon: ScrollText },
-  { label: '势力格局', segment: 'factions', icon: Layers3, soon: true },
   { label: '命运长河', segment: 'timeline', icon: History, soon: true },
   { label: '万象史书', segment: 'chronicles', icon: BookOpen, soon: true },
   { label: '世界设定', segment: 'settings', icon: Settings2 },
