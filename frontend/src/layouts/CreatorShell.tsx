@@ -12,7 +12,7 @@ import {
   CREATOR_SHELL,
   CREATOR_SKIP,
 } from '@/constants/creator-theme'
-import { CREATOR_NAV } from '@/constants/navigation'
+import { PLATFORM_NAV } from '@/constants/navigation'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 /** 主神页面独立外壳，墨色底与暖金描边。 */
@@ -37,7 +37,7 @@ export function CreatorShell() {
         </Link>
 
         <nav className={CREATOR_NAV_LIST} aria-label="主导航">
-          {CREATOR_NAV.map((item) => (
+          {PLATFORM_NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}

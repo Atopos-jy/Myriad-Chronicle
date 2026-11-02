@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CharacterFormDialog } from '@/components/character/CharacterFormDialog'
+import { PageContainer } from '@/components/ui/PageContainer'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useWorldWorkspace } from '@/layouts/world-workspace-context'
 import { charactersApi } from '@/services/characters'
@@ -60,7 +61,7 @@ export function WorldCharactersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1480px] px-[4%] pt-[34px] pb-[60px] text-[#e7dfcf] max-[640px]:px-[5%] max-[640px]:pt-6 max-[640px]:pb-10">
+    <PageContainer className="pt-[34px] pb-[60px] text-[#e7dfcf] max-[640px]:pt-6 max-[640px]:pb-10">
       <CharacterCollection characters={filtered} total={characters.length} loading={loading}
         query={query} status={status} deletingId={deletingId} error={error}
         onQuery={setQuery} onStatus={setStatus} onCreate={() => setForm({ character: null })}
@@ -73,7 +74,7 @@ export function WorldCharactersPage() {
         character={viewedCharacter} onClose={() => setViewId(null)}
         onEdit={() => { setForm({ character: viewedCharacter }); setViewId(null) }} />}
       {confirmationDialog}
-    </div>
+    </PageContainer>
   )
 }
 

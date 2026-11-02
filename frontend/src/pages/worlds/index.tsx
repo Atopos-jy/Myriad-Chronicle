@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { Select, TextInput } from '@/components/ui/Field'
+import { PageContainer } from '@/components/ui/PageContainer'
 import {
   CREATOR_EMPTY,
   CREATOR_ERROR,
@@ -92,18 +93,16 @@ export function MyWorldsPage() {
   )
 
   return (
-    <div className="mx-auto max-w-[1680px]">
+    <>
       <CreationHero
         onCreate={() => navigate('/worlds/new')}
         worldCount={worlds.length}
         characterCount={worlds.reduce((sum, w) => sum + w.character_count, 0)}
       />
 
-      <section
-        className="px-[6.5%] pt-9 pb-[25px] max-[760px]:px-[6%] max-[760px]:pt-[27px] max-[760px]:pb-[15px]"
-        aria-labelledby="my-worlds-title"
-      >
-        <header className="flex items-center justify-between gap-[18px] max-[760px]:gap-3">
+      <PageContainer width="wide" className="pt-9 pb-0 max-[760px]:pt-[27px]">
+        <section aria-labelledby="my-worlds-title">
+          <header className="flex items-center justify-between gap-[18px] max-[760px]:gap-3">
           <div>
             <p className={CREATOR_EYEBROW}>THE WORLDS YOU CREATED</p>
             <h2
@@ -206,14 +205,15 @@ export function MyWorldsPage() {
             </div>
           )
         )}
-      </section>
+        </section>
 
-      <footer className="mx-[6.5%] mt-[25px] flex items-center justify-between border-t border-[#ae916028] py-6 text-xs tracking-[3px] text-[#88908a] max-[760px]:flex-col max-[760px]:gap-3 max-[760px]:text-center [&>small]:text-[10px] [&>small]:tracking-[2px]">
-        <span>万物有始，故事无终。</span>
-        <small>万象境 · AI 世界模拟平台</small>
-      </footer>
+        <footer className="mt-[25px] flex items-center justify-between border-t border-[#ae916028] py-6 text-xs tracking-[3px] text-[#88908a] max-[760px]:flex-col max-[760px]:gap-3 max-[760px]:text-center [&>small]:text-[10px] [&>small]:tracking-[2px]">
+          <span>万物有始，故事无终。</span>
+          <small>万象境 · AI 世界模拟平台</small>
+        </footer>
+      </PageContainer>
 
       {confirmationDialog}
-    </div>
+    </>
   )
 }

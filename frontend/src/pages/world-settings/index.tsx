@@ -1,7 +1,8 @@
 import { useState } from 'react'
 
+import { PageContainer } from '@/components/ui/PageContainer'
 import { WorldEditor } from '@/components/world/WorldEditor'
-import { CREATOR_EYEBROW, EDITOR_HEADING, EDITOR_PAGE } from '@/constants/creator-theme'
+import { CREATOR_EYEBROW, EDITOR_HEADING } from '@/constants/creator-theme'
 import { useWorldWorkspace } from '@/layouts/world-workspace-context'
 import { worldsApi } from '@/services/worlds'
 
@@ -17,7 +18,7 @@ export function WorldSettingsPage() {
   }
 
   return (
-    <section className={`${EDITOR_PAGE} max-w-[1080px]`}>
+    <PageContainer width="narrow" className="pt-9 pb-16 text-[#e7dfcf] max-[600px]:pt-6 max-[600px]:pb-10">
       <header className={EDITOR_HEADING}>
         <p className={CREATOR_EYEBROW}>
           <span /> WORLD SETTINGS
@@ -41,6 +42,6 @@ export function WorldSettingsPage() {
         onSubmit={(input) => worldsApi.update(world.id, input)}
         onSaved={refresh}
       />
-    </section>
+    </PageContainer>
   )
 }

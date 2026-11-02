@@ -9,18 +9,13 @@ import { BookOpen, Clock, Compass, Flame, History, Layers3, ScrollText, Settings
 
 import type { Genre } from './world'
 
-/** 顶栏主导航；soon 的入口渲染为不可点占位，避免点进去是空白页 */
-export type NavItem =
-  | { label: string; to: string; soon?: false }
-  | { label: string; soon: true }
-
-export const MAIN_NAV: NavItem[] = [
-  { to: '/worlds', label: '我的世界' },
-  { to: '/explore', label: '世界广场' },
-  { to: '/worlds/new', label: '创世殿' },
-]
-
-export const CREATOR_NAV = [
+/**
+ * 平台顶栏主导航：全站唯一一份。
+ *
+ * 文案与顺序以设计文档为准（诸天万界 → 我的世界 → 创世殿）。
+ * 两个外壳（CreatorShell / AppShell）共用它，避免出现两套入口和两套叫法。
+ */
+export const PLATFORM_NAV = [
   { to: '/explore', label: '诸天万界' },
   { to: '/worlds', label: '我的世界' },
   { to: '/worlds/new', label: '创世殿' },

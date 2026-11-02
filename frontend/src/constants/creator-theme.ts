@@ -185,8 +185,6 @@ export const WORKSPACE_MAIN = 'min-w-0 bg-[#0c151a]'
 
 // ---------------- 工作空间内的普通内容页（天机录等） ----------------
 
-export const WORKSPACE_PAGE = 'px-[clamp(20px,4vw,62px)] py-9 max-[760px]:px-5 max-[760px]:py-[27px]'
-
 export const WORKSPACE_PAGE_HEADING =
   'mb-[26px] [&_h2]:my-2.5 [&_h2]:text-[30px] [&_h2]:font-normal [&_h2]:tracking-[5px] ' +
   '[&_h2]:text-[#eadbc2] [&>p:last-child]:text-xs [&>p:last-child]:leading-[1.9] ' +
@@ -219,10 +217,6 @@ export const WORKSPACE_EVENT_MARKER =
   'text-[#d0b17c]'
 
 // ---------------- 造境表单 ----------------
-
-export const EDITOR_PAGE =
-  'mx-auto max-w-[1440px] px-[6%] pt-9 pb-16 text-[#e7dfcf] max-[600px]:px-4 max-[600px]:pt-6 ' +
-  'max-[600px]:pb-10'
 
 export const EDITOR_HEADING =
   'mb-7 [&_h1]:my-3 [&_h1]:text-[34px] [&_h1]:font-medium [&_h1]:tracking-[6px] ' +

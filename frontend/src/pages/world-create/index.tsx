@@ -1,12 +1,12 @@
-﻿import { ArrowLeft, Mountain, Sparkles } from 'lucide-react'
+import { ArrowLeft, Mountain, Sparkles } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { WorldEditor } from '@/components/world/WorldEditor'
+import { PageContainer } from '@/components/ui/PageContainer'
 import {
   CREATOR_EYEBROW,
   EDITOR_BACK,
   EDITOR_HEADING,
-  EDITOR_PAGE,
 } from '@/constants/creator-theme'
 import { WORLD_SCENERY } from '@/constants/world'
 import { worldsApi } from '@/services/worlds'
@@ -15,7 +15,7 @@ export function WorldCreatePage() {
   const navigate = useNavigate()
 
   return (
-    <section className={EDITOR_PAGE}>
+    <PageContainer className="pt-9 pb-16 text-[#e7dfcf] max-[600px]:pt-6 max-[600px]:pb-10">
       <header className={EDITOR_HEADING}>
         <Link to="/worlds" className={EDITOR_BACK}>
           <ArrowLeft size={15} /> 返回我的世界
@@ -55,7 +55,8 @@ export function WorldCreatePage() {
           </div>
         </aside>
       </div>
-    </section>
+    </PageContainer>
   )
 }
+
 

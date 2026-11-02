@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import { Bell, LayoutGrid, Search, Settings } from 'lucide-react'
 import { Link, NavLink, Outlet, useSearchParams } from 'react-router-dom'
 
-import { DISCOVER_GENRES, DISCOVER_SORTS, MAIN_NAV } from '@/constants/navigation'
+import { DISCOVER_GENRES, DISCOVER_SORTS, PLATFORM_NAV } from '@/constants/navigation'
 
 export function AppShell() {
   const user = useAuthStore((s) => s.user)
@@ -54,31 +54,21 @@ export function AppShell() {
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">
-            {MAIN_NAV.map((item) =>
-              item.soon ? (
-                <span
-                  key={item.label}
-                  title="即将开放"
-                  className="cursor-not-allowed rounded px-3 py-2 text-sm text-[var(--ink-400)]"
-                >
-                  {item.label}
-                </span>
-              ) : (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `rounded px-3 py-2 text-sm transition ${
-                      isActive
-                        ? 'bg-[rgba(177,138,82,0.14)] font-medium text-[var(--ink-900)]'
-                        : 'text-[var(--ink-500)] hover:text-[var(--ink-900)]'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ),
-            )}
+            {PLATFORM_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `rounded px-3 py-2 text-sm transition ${
+                    isActive
+                      ? 'bg-[rgba(177,138,82,0.14)] font-medium text-[var(--ink-900)]'
+                      : 'text-[var(--ink-500)] hover:text-[var(--ink-900)]'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-3">

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Eye, Search, ScrollText } from 'lucide-react'
 
+import { PageContainer } from '@/components/ui/PageContainer'
 import { Button } from '@/components/ui/Button'
 import { Select, TextInput } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
@@ -14,7 +15,6 @@ import {
   WORKSPACE_EVENT_FILTERS,
   WORKSPACE_EVENT_LIST,
   WORKSPACE_EVENT_MARKER,
-  WORKSPACE_PAGE,
   WORKSPACE_PAGE_HEADING,
   WORKSPACE_SOURCE_NOTE,
 } from '@/constants/creator-theme'
@@ -37,7 +37,7 @@ export function WorldEventsPage() {
   const names = Array.from(new Set([...characters.map((c) => c.name), ...events.map((e) => e.title)]))
 
   return (
-    <section className={WORKSPACE_PAGE}>
+    <PageContainer className="py-9 max-[760px]:py-[27px]">
       <header className={WORKSPACE_PAGE_HEADING}>
         <p className={CREATOR_EYEBROW}>THE RECORD OF CAUSE AND EFFECT</p>
         <h2>天机录</h2>
@@ -140,6 +140,7 @@ export function WorldEventsPage() {
           </div>
         </Modal>
       )}
-    </section>
+    </PageContainer>
   )
 }
+
