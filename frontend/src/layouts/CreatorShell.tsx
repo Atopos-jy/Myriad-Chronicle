@@ -8,8 +8,6 @@ import {
   CREATOR_ACCOUNT,
   CREATOR_AVATAR,
   CREATOR_BRAND,
-  CREATOR_DRAWER_ACCOUNT,
-  CREATOR_DRAWER_LOGOUT,
   CREATOR_DRAWER_NAV,
   CREATOR_HEADER,
   CREATOR_ICON_BUTTON,
@@ -72,7 +70,13 @@ export function CreatorShell() {
           <span className={CREATOR_AVATAR} aria-hidden>
             {(user?.username ?? '神').slice(0, 1)}
           </span>
-          <Button variant="plain" className={CREATOR_ICON_BUTTON} aria-label="退出登录" onClick={logout}>
+          <Button
+            variant="plain"
+            className={CREATOR_ICON_BUTTON}
+            aria-label="退出登录"
+            title="退出登录"
+            onClick={logout}
+          >
             <LogOut size={17} />
           </Button>
         </div>
@@ -102,22 +106,6 @@ export function CreatorShell() {
             </Link>
           ))}
         </nav>
-
-        <div className={CREATOR_DRAWER_ACCOUNT}>
-          <p>主神 · {user?.username ?? '造物者'}</p>
-          <p>退出后需重新进入万象境</p>
-          <Button
-            variant="plain"
-            className={CREATOR_DRAWER_LOGOUT}
-            onClick={() => {
-              closeNav()
-              logout()
-            }}
-          >
-            <LogOut size={15} />
-            退出登录
-          </Button>
-        </div>
       </Drawer>
 
       <main id="creator-main">

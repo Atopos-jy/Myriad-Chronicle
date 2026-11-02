@@ -99,7 +99,9 @@ export const CREATOR_BRAND =
   '[&>span>small]:tracking-[2.2px] [&>span>small]:text-[#a5977b] ' +
   '[&>i]:not-italic [&>i]:rounded-[2px] [&>i]:border [&>i]:border-[#9b4837] [&>i]:p-[3px] ' +
   '[&>i]:text-[9px] [&>i]:text-[#cf8a6f] [&>i]:[writing-mode:vertical-rl] ' +
-  'max-[760px]:[&>span]:text-[25px] max-[760px]:[&>span>small]:text-[7px]'
+  // 窄屏优先保住导航与账号，印章只作装饰，先让位
+  'max-[760px]:[&>span]:text-[25px] max-[760px]:[&>span>small]:text-[7px] ' +
+  'max-[760px]:[&>i]:hidden'
 
 /** 主导航：选中项下方一条金色渐变线；窄屏收起，改由抽屉承载 */
 export const CREATOR_NAV_LIST =
@@ -110,13 +112,19 @@ export const CREATOR_NAV_LIST =
   "[&_a[aria-current]::after]:bottom-0 [&_a[aria-current]::after]:h-0.5 " +
   '[&_a[aria-current]::after]:bg-[linear-gradient(90deg,transparent,#ddbb84,transparent)]'
 
+/**
+ * 顶栏账号区：身份 + 头像 + 退出，全宽度保留。
+ *
+ * 退出登录只有这一个入口 —— 导航收进抽屉时只搬导航，不再在抽屉底部
+ * 复制一份账号与退出，避免同一动作出现两处。
+ */
 export const CREATOR_ACCOUNT =
-  'ml-auto flex items-center gap-3.5 text-xs text-[#b5ac9d] ' +
-  'max-[1100px]:[&>span:first-child]:hidden max-[760px]:hidden'
+  'ml-auto flex shrink-0 items-center gap-3.5 text-xs text-[#b5ac9d] ' +
+  'max-[1100px]:gap-2.5 max-[1100px]:[&>span:first-child]:hidden max-[760px]:gap-2'
 
 export const CREATOR_AVATAR =
   'grid size-[33px] place-items-center rounded-full border border-[#c3a16a80] ' +
-  'bg-[#b4996512] text-[#d9b783]'
+  'bg-[#b4996512] text-[#d9b783] max-[380px]:hidden'
 
 /** 窄屏菜单按钮：只在抽屉断点以下出现，对齐右侧 */
 export const CREATOR_MENU_BUTTON =
@@ -132,17 +140,6 @@ export const CREATOR_DRAWER_NAV =
   '[&_a:hover]:bg-[#dac0910f] [&_a:hover]:text-[#f3dfba] ' +
   '[&_a[aria-current]]:bg-[#dac09114] [&_a[aria-current]]:text-[#f3dfba] ' +
   '[&_a[aria-current]]:shadow-[inset_2px_0_0_#ddbb84]'
-
-/** 抽屉底部：当前身份与退出 */
-export const CREATOR_DRAWER_ACCOUNT =
-  'mt-6 border-t border-[#c9a66e2e] pt-5 text-xs text-[#9a9385] ' +
-  '[&_p:first-child]:mb-1 [&_p:first-child]:text-sm [&_p:first-child]:text-[#e7dfcf]'
-
-/** 抽屉内的退出按钮：整行描边，长按不误触导航 */
-export const CREATOR_DRAWER_LOGOUT =
-  'mt-4 inline-flex w-full items-center justify-center gap-2! min-h-10! rounded ' +
-  'border border-[#c9a66e3d] p-2! text-xs tracking-[2px] text-[#c8bfae] transition ' +
-  'hover:border-[#9b4837] hover:text-[#e2a38c]'
 
 // ---------------- 世界工作空间 ----------------
 
