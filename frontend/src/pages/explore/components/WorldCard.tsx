@@ -1,49 +1,35 @@
-/** 诸天万界卡片：简介、角色数与更新时间（墨色底 + 暖金描边）。 */
-
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { genreCover, genreLabel } from '@/constants/world'
+import { CREATOR_GOLD_BUTTON } from '@/constants/creator-theme'
+import { EXPLORE_ART, genreLabel } from '@/constants/world'
 import type { WorldListItem } from '@/types/domain'
 
 interface WorldCardProps {
   world: WorldListItem
 }
 
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('zh-CN')
-}
-
-const CARD =
-  'group relative overflow-hidden rounded-[4px] border border-[#c9a66e2e] bg-[#111c21] ' +
-  'transition duration-200 hover:-translate-y-[3px] hover:border-[#c9a66e] ' +
-  'hover:shadow-[0_12px_28px_-18px_#000000cc] ' +
-  'motion-reduce:hover:translate-y-0'
-
 export function WorldCard({ world }: WorldCardProps) {
   return (
-    <Link to={`/worlds/${world.id}`} className={CARD}>
-      {/* 封面：暂用题材渐变，接入真实封面后替换这一层背景 */}
-      <div className="relative aspect-[3/4] overflow-hidden" style={{ background: genreCover(world.genre) }}>
-        <div
-          className="absolute inset-0 opacity-80 bg-[radial-gradient(ellipse_60%_100%_at_50%_130%,#2f2b1f33_0%,#2f2b1f1f_45%,transparent_70%)]"
-          aria-hidden
-        />
-        <span className="absolute top-2.5 left-2.5 rounded-[2px] border border-[#c9a66e4d] bg-[#0c1418cc] px-1.5 py-0.5 text-[10px] tracking-wider text-[#dcc8a6]">
-          {genreLabel(world.genre)}
-        </span>
+    <article className="grid overflow-hidden rounded-[5px] border border-[#c9a66e42] bg-[#ffffff02] md:min-h-[214px] md:grid-cols-[54%_1fr]">
+      <div className="relative min-h-0 overflow-hidden max-md:aspect-[16/6]">
+        <img src={EXPLORE_ART.world} alt="月色下的山川与楼阁，作为世界意象封面"
+          width={793} height={210} loading="lazy"
+          className="h-full w-full object-cover md:absolute md:inset-0" />
       </div>
-
-      <div className="p-3">
-        <h3 className="truncate text-sm font-medium tracking-[1px] text-[#eadbc2]">{world.name}</h3>
-        <p className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-[#9aa5a0]">
-          {world.description || '暂无简介'}
+      <div className="flex min-w-0 flex-col items-start justify-center px-9 py-4 max-lg:px-6 max-sm:px-5 max-sm:py-6">
+        <p className="rounded-full border border-[#a98a5059] bg-[#b08b4912] px-3 py-1 text-[10px] tracking-[1px] text-[#d8b681]">
+          仅本人可见 · 尚未公开
         </p>
-        <div className="mt-2 flex items-center justify-between border-t border-dashed border-[#c9a66e2e] pt-2 text-[10px] text-[#8e9a95]">
-          <span>{world.character_count} 位角色</span>
-          <span>{formatDate(world.updated_at)}</span>
-        </div>
+        <h3 className="mt-2 text-[28px] leading-[1.4] tracking-[3px] text-[#f0e4d0] max-sm:text-2xl">{world.name}</h3>
+        <p className="mt-1 text-xs tracking-[1px] text-[#bbae95]">{genreLabel(world.genre)}</p>
+        <p className="mt-2 line-clamp-2 text-[13px] leading-[1.9] text-[#d0cbbd]">
+          {world.description || '山河与众生的故事，正在等待被记述。'}
+        </p>
+        <Link to={`/worlds/${world.id}`} className={`${CREATOR_GOLD_BUTTON} mt-4`}>
+          查看世界 <ArrowRight size={16} aria-hidden />
+        </Link>
       </div>
-    </Link>
+    </article>
   )
 }

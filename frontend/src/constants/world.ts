@@ -9,6 +9,16 @@ export type Genre = 'wuxia' | 'scifi' | 'fantasy' | 'history'
 
 /** 主神视角场景是题材意象，不代表实际世界地理。 */
 export const WORLD_SCENERY = { city: '/images/ink-city.webp', mountain: '/images/ink-mountains.webp' }
+
+/** 用户设计图裁切素材，仅用于诸天万界页面。 */
+export const EXPLORE_ART = {
+  hero: '/images/explore/hero-landscape.webp',
+  world: '/images/explore/world-landscape.webp',
+  ornament: '/images/explore/mountain-ornament.png',
+}
+
+/** 当前预览使用用户指定的已有世界，不创建示例记录。 */
+export const EXPLORE_PREVIEW_WORLD_NAME = '神仙不渡'
 export function worldScenery(genre: string): string {
   return genre === 'history' ? WORLD_SCENERY.city : WORLD_SCENERY.mountain
 }

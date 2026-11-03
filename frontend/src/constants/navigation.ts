@@ -59,3 +59,10 @@ export const DISCOVER_SORTS: DiscoverSort[] = [
   { label: '人丁', icon: Flame, sort: 'crowded' },
   { label: '最新', icon: Clock, sort: 'new' },
 ]
+
+/** 诸天万界只按真实可用字段排序，不使用虚构公开时间或热度。 */
+export const EXPLORE_SORT_OPTIONS = [
+  { value: 'new', label: '最近更新' },
+  { value: 'crowded', label: '众生数量' },
+  { value: '', label: '默认顺序' },
+]

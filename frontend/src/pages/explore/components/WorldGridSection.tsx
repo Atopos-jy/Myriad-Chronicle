@@ -1,69 +1,28 @@
-/** 诸天万界卡片流：标题、加载、空态与网格。发现页只读，不提供管理动作。 */
-
-import { Link } from 'react-router-dom'
-
-import { Button } from '@/components/ui/Button'
-import { Empty, Loading } from '@/components/ui/Feedback'
-import { CREATOR_OUTLINE_BUTTON } from '@/constants/creator-theme'
 import type { WorldListItem } from '@/types/domain'
 
+import { ExploreEmptyState } from './ExploreEmptyState'
 import { WorldCard } from './WorldCard'
 
-interface WorldGridSectionProps {
-  title: string
+interface Props {
   worlds: WorldListItem[]
   loading: boolean
-  /** 是否处于筛选 / 排序状态，决定空态文案与「清除筛选」入口 */
   filtering: boolean
-  onClearFilters: () => void
 }
 
-export function WorldGridSection({
-  title,
-  worlds,
-  loading,
-  filtering,
-  onClearFilters,
-}: WorldGridSectionProps) {
+export function WorldGridSection({ worlds, loading, filtering }: Props) {
   return (
-    <section id="world-grid" className="mt-2">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <h2 className="text-xl font-semibold tracking-[4px] text-[#eadbc2]">{title}</h2>
-          <span className="text-xs text-[#8e9a95]">
-            {filtering ? `筛选出 ${worlds.length} 方天地` : `可访问 ${worlds.length} 方天地`}
-          </span>
-        </div>
-      </div>
-
+    <section id="world-grid" className="scroll-mt-5 pt-6" aria-labelledby="explore-worlds-title">
+      <header className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <h2 id="explore-worlds-title" className="text-[25px] font-medium tracking-[3px] text-[#f0e4d0] max-sm:text-[22px]">世界预览</h2>
+        <p className="border-l border-[#c9a66e38] pl-4 text-xs tracking-[1px] text-[#b1ad9d]">仅展示当前可访问的世界 · 公开发现待接入</p>
+      </header>
       {loading ? (
-        <Loading />
-      ) : worlds.length === 0 ? (
-        <Empty
-          title={filtering ? '没有符合条件的世界' : '暂无公开展示的世界'}
-          hint={
-            filtering
-              ? '换个题材或清空搜索词试试'
-              : '公开发现依赖发布与授权契约，接入前这里只呈现你可访问的世界'
-          }
-          action={
-            filtering ? (
-              <Button variant="plain" className={CREATOR_OUTLINE_BUTTON} onClick={onClearFilters}>
-                查看全部
-              </Button>
-            ) : (
-              <Link to="/worlds" className={CREATOR_OUTLINE_BUTTON}>
-                去我的世界
-              </Link>
-            )
-          }
-        />
+        <p className="flex min-h-[214px] items-center justify-center rounded-[5px] border border-[#c9a66e24] text-sm tracking-[2px] text-[#b1ad9d]" role="status">正在寻访天地…</p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-          {worlds.map((world) => (
-            <WorldCard key={world.id} world={world} />
-          ))}
-        </div>
+        <>
+          <div className="space-y-5">{worlds.map((world) => <WorldCard key={world.id} world={world} />)}</div>
+          <ExploreEmptyState hasWorld={worlds.length > 0} filtering={filtering} />
+        </>
       )}
     </section>
   )
