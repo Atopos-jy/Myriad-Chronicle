@@ -14,6 +14,8 @@ export function WorldCharactersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('')
+  const [occupation, setOccupation] = useState('')
+  const [layout, setLayout] = useState<'grid' | 'list'>('grid')
   const [form, setForm] = useState<{ character: Character | null } | null>(null)
   const [viewId, setViewId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -21,14 +23,19 @@ export function WorldCharactersPage() {
   const { confirm, confirmationDialog } = useConfirm()
   const createRequested = searchParams.get('create') === '1'
   const viewedCharacter = characters.find((character) => character.id === viewId)
+  const occupations = useMemo(() => [...new Set(characters.flatMap((character) =>
+    character.identity?.occupation ? [character.identity.occupation] : [],
+  ))], [characters])
   const filtered = useMemo(() => {
     const keyword = query.trim().toLocaleLowerCase()
     return characters.filter((character) => {
       const text = [character.name, character.identity?.occupation, character.runtime_state?.location,
         character.identity?.public_identity].filter(Boolean).join(' ').toLocaleLowerCase()
-      return (!status || character.status === status) && (!keyword || text.includes(keyword))
+      return (!status || character.status === status)
+        && (!occupation || character.identity?.occupation === occupation)
+        && (!keyword || text.includes(keyword))
     })
-  }, [characters, query, status])
+  }, [characters, query, status, occupation])
 
   const closeForm = () => {
     setForm(null)
@@ -62,7 +69,9 @@ export function WorldCharactersPage() {
 
   return (
     <PageContainer className="pt-[34px] pb-[60px] text-[#e7dfcf] max-[640px]:pt-6 max-[640px]:pb-10">
-      <CharacterCollection characters={filtered} total={characters.length} loading={loading}
+      <CharacterCollection worldId={world.id} characters={filtered} total={characters.length} loading={loading}
+        occupation={occupation} occupations={occupations} layout={layout}
+        onOccupation={setOccupation} onLayout={setLayout}
         query={query} status={status} deletingId={deletingId} error={error}
         onQuery={setQuery} onStatus={setStatus} onCreate={() => setForm({ character: null })}
         onView={(character) => setViewId(character.id)} onEdit={(character) => setForm({ character })}

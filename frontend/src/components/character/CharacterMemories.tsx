@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Field'
 import { memoryApi } from '@/services/memory'
 import { MEMORY_TYPE_LABEL, type CharacterMemory } from '@/types/domain'
 
@@ -40,20 +41,26 @@ const TONE: Record<Tone, ToneClasses> = {
 
 /** 记忆条目最多渲染这么多条：档案页要能直接看完，不做分页 */
 const PAGE_SIZE = 50
+const TIMELINE_ITEM =
+  "relative mb-5 border p-5 before:absolute before:top-6 before:-left-[29px] before:size-[7px] " +
+  "before:rounded-full before:border before:border-[#e0c590] before:bg-[#9f8051] before:content-['']"
 
 export function CharacterMemories({
   worldId,
   characterId,
   tone = 'light',
+  timeline = false,
 }: {
   worldId: string
   characterId: string
   tone?: Tone
+  timeline?: boolean
 }) {
   const [memories, setMemories] = useState<CharacterMemory[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const [memoryType, setMemoryType] = useState('')
   const style = TONE[tone]
 
   useEffect(() => {
@@ -105,9 +112,22 @@ export function CharacterMemories({
   }
 
   return (
-    <ul className="m-0 list-none p-0">
-      {memories.map((memory) => (
-        <li key={memory.id} className={`my-2.5 rounded p-3 ${style.item}`}>
+    <div>
+      {timeline && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#c9a66e29] pb-4">
+          <p className="m-0 text-xs tracking-[2px] text-[#a79d88]">记忆留痕 · 最近 {memories.length} 条</p>
+          <Select tone={tone} aria-label="记忆类型" unstyled value={memoryType}
+            onChange={(event) => setMemoryType(event.target.value)}
+            className="min-h-9! min-w-[140px] rounded border border-[#c9a66e38] bg-[#0d1c21] px-3 text-xs text-[#d3c29f]"
+            options={[{ value: '', label: '全部记忆' }, ...Object.entries(MEMORY_TYPE_LABEL).map(([value, label]) => ({ value, label }))]} />
+        </div>
+      )}
+      {timeline && memoryType && !memories.some((memory) => memory.memory_type === memoryType) && (
+        <p className={style.meta}>尚无此类已保存的记忆。</p>
+      )}
+      <ul className={timeline ? 'my-0 ml-2 list-none border-l border-[#c9a66e50] p-0 pl-6' : 'm-0 list-none p-0'}>
+      {memories.filter((memory) => !timeline || !memoryType || memory.memory_type === memoryType).map((memory) => (
+        <li key={memory.id} className={`${timeline ? TIMELINE_ITEM : 'my-2.5 p-3'} rounded ${style.item}`}>
           <div className="flex flex-wrap justify-between gap-3">
             <strong className={`font-normal ${style.title}`}>
               {MEMORY_TYPE_LABEL[memory.memory_type] ?? memory.memory_type}
@@ -118,8 +138,14 @@ export function CharacterMemories({
           {memory.emotion_tag.length > 0 && (
             <small className={style.tag}>{memory.emotion_tag.join(' · ')}</small>
           )}
+          {timeline && (
+            <time dateTime={memory.created_at} className={`mt-3 block text-[10px] ${style.meta}`}>
+              {Number.isNaN(Date.parse(memory.created_at)) ? '记录时间未明' : new Date(memory.created_at).toLocaleString('zh-CN')}
+            </time>
+          )}
         </li>
       ))}
-    </ul>
+      </ul>
+    </div>
   )
 }

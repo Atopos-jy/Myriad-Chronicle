@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom'
 
 import type { Character, Relationship } from '@/types/domain'
+import { ArchiveRelationshipMap } from './ArchiveRelationshipMap'
 
 const GROUP_TITLE =
   'mb-3 text-[11px] tracking-[2px] text-[#8e9a95]'
@@ -62,6 +63,7 @@ export function ArchiveRelations({ worldId, character, relationships }: Props) {
 
   return (
     <div className="space-y-6">
+      <ArchiveRelationshipMap worldId={worldId} character={character} relationships={[...owned, ...received]} />
       {owned.length > 0 && (
         <section>
           <h3 className={GROUP_TITLE}>他看待他人</h3>
