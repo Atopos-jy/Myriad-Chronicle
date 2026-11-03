@@ -5,7 +5,7 @@
  * 样式由外壳与页面决定，这样换视觉不用动这里。
  */
 
-import { BookOpen, Clock, Compass, Flame, History, Map as MapIcon, ScrollText, Settings2, Sparkles, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, Compass, History, Map as MapIcon, ScrollText, Settings2, Users, type LucideIcon } from 'lucide-react'
 
 /**
  * 平台顶栏主导航：全站唯一一份。
@@ -43,21 +43,6 @@ export const WORLD_WORKSPACE_NAV: Array<{
   { label: '命运长河', segment: 'timeline', icon: History, soon: true },
   { label: '万象史书', segment: 'chronicles', icon: BookOpen, soon: true },
   { label: '世界设定', segment: 'settings', icon: Settings2 },
-]
-
-export interface DiscoverSort {
-  label: string
-  icon: LucideIcon
-  /** 写入 URL 的 ?sort= 值；undefined 表示默认排序（推荐） */
-  sort?: string
-}
-
-/** 发现页排序项；题材筛选直接用 `constants/world` 的 GENRE_OPTIONS */
-export const DISCOVER_SORTS: DiscoverSort[] = [
-  { label: '推荐', icon: Sparkles, sort: undefined },
-  // 「人丁」只按角色数排序：文档 5.1 禁止用角色数冒充阅读热度
-  { label: '人丁', icon: Flame, sort: 'crowded' },
-  { label: '最新', icon: Clock, sort: 'new' },
 ]
 
 /** 诸天万界只按真实可用字段排序，不使用虚构公开时间或热度。 */

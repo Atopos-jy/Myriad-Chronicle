@@ -1,4 +1,4 @@
-import { EXPLORE_ART } from '@/constants/world'
+﻿import { EXPLORE_ART } from '../art'
 
 interface Props {
   hasWorld: boolean

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 待放置地点：尚未落点的地点先在这里排队。
  *
  * 不做自动落位。自动排布会让「不碰别的点」这件事失效——一旦新增或删除，
@@ -9,7 +9,7 @@
 import { MapPin } from 'lucide-react'
 
 import { Button } from '@/components/ui/Button'
-import { PLACE_KINDS } from '@/constants/atlas'
+import { PLACE_KINDS } from '../atlas'
 import type { Place } from '@/types/domain'
 
 const UNPLACED_CHIP =

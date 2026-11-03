@@ -2,8 +2,9 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { CREATOR_GOLD_BUTTON } from '@/constants/creator-theme'
-import { EXPLORE_ART, genreLabel } from '@/constants/world'
+import { genreLabel } from '@/constants/world'
 import type { WorldListItem } from '@/types/domain'
+import { EXPLORE_ART } from '../art'
 
 interface WorldCardProps {
   world: WorldListItem

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 地点档案抽屉：只在地图上选中某处时出现。
  *
  * 展示的都是已有数据：形态、上级、下级、在此角色。
@@ -10,7 +10,7 @@ import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
-import { PLACE_KINDS } from '@/constants/atlas'
+import { PLACE_KINDS } from '../atlas'
 import type { Character, Place } from '@/types/domain'
 
 interface Props {

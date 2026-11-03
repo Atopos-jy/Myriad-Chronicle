@@ -1,5 +1,12 @@
-import type { GenesisStepKey } from '@/constants/world'
 import type { World, WorldCreateInput } from '@/types/domain'
+
+/**
+ * 表单自身的分区。
+ *
+ * 与「创世殿走到第几步」解耦：分步是页面的事，共享组件只关心渲染哪一节。
+ * 页面拿自己的步骤 key 映射到这里的 section，避免共享层反向依赖页面。
+ */
+export type EditorSectionKey = 'origin' | 'land' | 'law'
 
 export interface WorldEditorForm {
   name: string
@@ -44,24 +51,24 @@ function powerLevelError(form: WorldEditorForm): string | null {
   return null
 }
 
-/** 单步校验：分步界面用，只拦当前这一步的必填与格式问题。 */
-export function validateWorldEditorStep(
+/** 分区校验：分步界面用，只拦当前这一节的必填与格式问题。 */
+export function validateWorldEditorSection(
   form: WorldEditorForm,
-  step: GenesisStepKey,
+  section: EditorSectionKey,
 ): string | null {
-  if (step === 'origin') {
+  if (section === 'origin') {
     if (!form.name.trim()) return '请填写世界名称'
     if (form.name.trim().length > 120) return '世界名称不能超过 120 个字符'
   }
-  if (step === 'land') return powerLevelError(form)
+  if (section === 'land') return powerLevelError(form)
   return null
 }
 
-/** 完整校验：最终提交前跑一次，覆盖所有步骤的约束。 */
+/** 完整校验：最终提交前跑一次，覆盖所有分区的约束。 */
 export function validateWorldEditor(form: WorldEditorForm): string | null {
   return (
-    validateWorldEditorStep(form, 'origin') ??
-    validateWorldEditorStep(form, 'land')
+    validateWorldEditorSection(form, 'origin') ??
+    validateWorldEditorSection(form, 'land')
   )
 }
 

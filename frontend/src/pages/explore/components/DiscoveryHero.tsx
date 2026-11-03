@@ -1,9 +1,9 @@
-import { ArrowRight } from 'lucide-react'
+﻿import { ArrowRight } from 'lucide-react'
 
 import { Button } from '@/components/ui/Button'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { CREATOR_GOLD_BUTTON } from '@/constants/creator-theme'
-import { EXPLORE_ART } from '@/constants/world'
+import { EXPLORE_ART } from '../art'
 
 export function DiscoveryHero() {
   const browse = () => {

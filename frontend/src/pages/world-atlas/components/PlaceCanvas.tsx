@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 山河志的画布层：底图 + SVG 数据点。
  *
  * 分层是刻意的：
@@ -10,7 +10,7 @@
  * 容器保持同一宽高比，屏幕尺寸变化只整体缩放。
  */
 
-import { ATLAS_CANVAS, PLACE_KINDS } from '@/constants/atlas'
+import { ATLAS_CANVAS, PLACE_KINDS } from '../atlas'
 import type { Character, Place } from '@/types/domain'
 
 interface Props {

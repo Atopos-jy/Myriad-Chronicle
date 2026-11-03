@@ -1,4 +1,4 @@
-/** 诸天万界：按设计图展示世界意象，只预览用户指定的现有世界。 */
+﻿/** 诸天万界：按设计图展示世界意象，只预览用户指定的现有世界。 */
 
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -6,9 +6,10 @@ import { useSearchParams } from 'react-router-dom'
 import { ErrorBar } from '@/components/ui/Feedback'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { EXPLORE_SORT_OPTIONS } from '@/constants/navigation'
-import { EXPLORE_PREVIEW_WORLD_NAME } from '@/constants/world'
 import { worldsApi } from '@/services/worlds'
 import type { WorldListItem } from '@/types/domain'
+
+import { EXPLORE_PREVIEW_WORLD_NAME } from './art'
 
 import { DiscoveryHero } from './components/DiscoveryHero'
 import { ExploreFilters } from './components/ExploreFilters'

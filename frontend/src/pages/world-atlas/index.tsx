@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 山河志：世界内结构化的地点，以画布呈现。
  *
  * 三层分工，互不重绘：
@@ -17,7 +17,7 @@ import { MapPin, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Select, TextInput } from '@/components/ui/Field'
-import { PLACE_KIND_OPTIONS } from '@/constants/atlas'
+import { PLACE_KIND_OPTIONS } from './atlas'
 import {
   CREATOR_EYEBROW,
   CREATOR_OUTLINE_BUTTON,

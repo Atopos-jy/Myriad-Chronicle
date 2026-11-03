@@ -1,9 +1,9 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { Field, Select, TextArea, TextInput } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
-import { PLACE_KIND_CHOICES } from '@/constants/atlas'
+import { PLACE_KIND_CHOICES } from '../atlas'
 import { placesApi } from '@/services/places'
 import type { Place, PlaceKind } from '@/types/domain'
 

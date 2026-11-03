@@ -1,34 +1,34 @@
 ﻿import { Field, Select, TextArea, TextInput } from '@/components/ui/Field'
 import { TagInput } from '@/components/ui/TagInput'
 import { EDITOR_GRID, EDITOR_SECTION, EDITOR_TAGS } from '@/constants/creator-theme'
-import { GENRE_OPTIONS, type GenesisStepKey } from '@/constants/world'
-import type { WorldEditorForm } from './world-editor-model'
+import { GENRE_OPTIONS } from '@/constants/world'
+import type { EditorSectionKey, WorldEditorForm } from './world-editor-model'
 
 interface Props {
   form: WorldEditorForm
   onChange: <K extends keyof WorldEditorForm>(key: K, value: WorldEditorForm[K]) => void
-  /** 只渲染某一步的字段（创世殿分步用）；省略则整份表单一次呈现（世界设定用） */
-  step?: GenesisStepKey
+  /** 只渲染某一节（创世殿分步用）；省略则整份表单一次呈现（世界设定用） */
+  section?: EditorSectionKey
 }
 
 /**
  * 世界设定字段的唯一来源。
  *
- * 分步与整页两种呈现共用这里，避免字段定义复制两份；`step` 只做分区裁剪，
+ * 分步与整页两种呈现共用这里，避免字段定义复制两份；`section` 只做分区裁剪，
  * 不改变任何字段的校验与提交映射。
  */
-export function WorldEditorFields({ form, onChange, step }: Props) {
+export function WorldEditorFields({ form, onChange, section }: Props) {
   const genreOptions = GENRE_OPTIONS.some((option) => option.value === form.genre)
     ? GENRE_OPTIONS
     : [...GENRE_OPTIONS, { value: form.genre, label: form.genre || '未指定' }]
 
-  const show = (key: GenesisStepKey) => !step || step === key
+  const show = (key: EditorSectionKey) => !section || section === key
 
   return (
     <>
       {show('origin') && (
         <section className={EDITOR_SECTION}>
-          {!step && <h2><span>壹</span> 世界本源</h2>}
+          {!section && <h2><span>壹</span> 世界本源</h2>}
           <div className={EDITOR_GRID}>
             <Field label="世界名称" hint="必填，最多 120 个字符">
               <TextInput
@@ -61,7 +61,7 @@ export function WorldEditorFields({ form, onChange, step }: Props) {
 
       {show('land') && (
         <section className={EDITOR_SECTION}>
-          {!step && <h2><span>贰</span> 山河与文明</h2>}
+          {!section && <h2><span>贰</span> 山河与文明</h2>}
           <div className={EDITOR_GRID}>
             <Field label="时代背景">
               <TextInput value={form.era} onChange={(event) => onChange('era', event.target.value)} placeholder="如：架空大唐" />
@@ -94,7 +94,7 @@ export function WorldEditorFields({ form, onChange, step }: Props) {
 
       {show('law') && (
         <section className={EDITOR_SECTION}>
-          {!step && <h2><span>叁</span> 天地法则</h2>}
+          {!section && <h2><span>叁</span> 天地法则</h2>}
           <Field label="死亡规则">
             <TextArea rows={2} value={form.deathRule} onChange={(event) => onChange('deathRule', event.target.value)} placeholder="如：死亡角色无法复活" />
           </Field>

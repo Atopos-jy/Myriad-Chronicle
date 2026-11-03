@@ -14,7 +14,7 @@ import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react'
 
 import { Button } from '@/components/ui/Button'
 import { useWorldEditorForm } from '@/components/world/use-world-editor-form'
-import { validateWorldEditorStep } from '@/components/world/world-editor-model'
+import { validateWorldEditorSection } from '@/components/world/world-editor-model'
 import { WorldEditorFields } from '@/components/world/WorldEditorFields'
 import {
   CREATOR_GOLD_BUTTON,
@@ -22,10 +22,10 @@ import {
   EDITOR_FOOTER,
   EDITOR_FORM,
 } from '@/constants/creator-theme'
-import { GENESIS_STEPS } from '@/constants/world'
 import type { World, WorldCreateInput } from '@/types/domain'
 
 import { GenesisSummary } from './GenesisSummary'
+import { GENESIS_STEPS, isFormStep } from '../steps'
 
 interface Props {
   onSubmit: (input: WorldCreateInput) => Promise<World>
@@ -47,12 +47,13 @@ export function GenesisWizard({ onSubmit, onSaved }: Props) {
   const [index, setIndex] = useState(0)
 
   const step = GENESIS_STEPS[index]
-  const isConfirm = step.key === 'confirm'
+  // null 表示最后一步复核：那一步不渲染字段，只读呈现。
+  const section = isFormStep(step.key) ? step.key : null
   const isFirst = index === 0
 
   /** 前进必须过当前步的校验；回退不校验，已填内容也不会丢。 */
   const next = () => {
-    const problem = validateWorldEditorStep(form, step.key)
+    const problem = isFormStep(step.key) ? validateWorldEditorSection(form, step.key) : null
     setError(problem)
     if (problem) return
     setIndex((current) => Math.min(current + 1, GENESIS_STEPS.length - 1))
@@ -72,8 +73,8 @@ export function GenesisWizard({ onSubmit, onSaved }: Props) {
       className={EDITOR_FORM}
       onSubmit={(event) => {
         event.preventDefault()
-        if (isConfirm) submit()
-        else next()
+        if (section) next()
+        else submit()
       }}
       noValidate
     >
@@ -113,15 +114,15 @@ export function GenesisWizard({ onSubmit, onSaved }: Props) {
       </ol>
 
       <div className="mt-6">
-        {isConfirm ? (
-          <GenesisSummary form={form} />
-        ) : (
+        {section ? (
           <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
-            <WorldEditorFields form={form} onChange={change} step={step.key} />
+            <WorldEditorFields form={form} onChange={change} section={section} />
             <p className="m-0 mt-5 flex items-center gap-2 text-[11px] text-[#8e9a95]">
               <Sparkles size={12} aria-hidden /> {step.hint}
             </p>
           </fieldset>
+        ) : (
+          <GenesisSummary form={form} />
         )}
       </div>
 
@@ -145,13 +146,13 @@ export function GenesisWizard({ onSubmit, onSaved }: Props) {
               <ArrowLeft size={14} aria-hidden /> 上一步
             </Button>
           )}
-          {isConfirm ? (
-            <Button type="button" loading={submitting} className={CREATOR_GOLD_BUTTON} onClick={submit}>
-              开辟世界
-            </Button>
-          ) : (
+          {section ? (
             <Button type="submit" className={CREATOR_OUTLINE_BUTTON}>
               下一步 <ArrowRight size={14} aria-hidden />
+            </Button>
+          ) : (
+            <Button type="button" loading={submitting} className={CREATOR_GOLD_BUTTON} onClick={submit}>
+              开辟世界
             </Button>
           )}
         </div>
