@@ -1,3 +1,4 @@
+import type { GenesisStepKey } from '@/constants/world'
 import type { World, WorldCreateInput } from '@/types/domain'
 
 export interface WorldEditorForm {
@@ -35,13 +36,33 @@ export function worldEditorForm(world?: World): WorldEditorForm {
   }
 }
 
-export function validateWorldEditor(form: WorldEditorForm): string | null {
-  if (!form.name.trim()) return '请填写世界名称'
-  if (form.name.trim().length > 120) return '世界名称不能超过 120 个字符'
-  if (form.powerLevel.trim() && (!Number.isFinite(Number(form.powerLevel)) || Number(form.powerLevel) < 0)) {
-    return '力量境界数须为有效的非负数字'
-  }
+/** 力量境界数只在填了值时校验：留空表示尚未决定，不该拦人。 */
+function powerLevelError(form: WorldEditorForm): string | null {
+  if (!form.powerLevel.trim()) return null
+  const value = Number(form.powerLevel)
+  if (!Number.isFinite(value) || value < 0) return '力量境界数须为有效的非负数字'
   return null
+}
+
+/** 单步校验：分步界面用，只拦当前这一步的必填与格式问题。 */
+export function validateWorldEditorStep(
+  form: WorldEditorForm,
+  step: GenesisStepKey,
+): string | null {
+  if (step === 'origin') {
+    if (!form.name.trim()) return '请填写世界名称'
+    if (form.name.trim().length > 120) return '世界名称不能超过 120 个字符'
+  }
+  if (step === 'land') return powerLevelError(form)
+  return null
+}
+
+/** 完整校验：最终提交前跑一次，覆盖所有步骤的约束。 */
+export function validateWorldEditor(form: WorldEditorForm): string | null {
+  return (
+    validateWorldEditorStep(form, 'origin') ??
+    validateWorldEditorStep(form, 'land')
+  )
 }
 
 export function worldEditorInput(form: WorldEditorForm, world?: World): WorldCreateInput {

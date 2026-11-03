@@ -1,29 +1,22 @@
 import { Mountain, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
-import { WorldEditor } from '@/components/world/WorldEditor'
 import { PageContainer } from '@/components/ui/PageContainer'
 import {
   CREATOR_EYEBROW,
   EDITOR_HEADING,
 } from '@/constants/creator-theme'
-import { GENESIS_STEPS, WORLD_SCENERY } from '@/constants/world'
+import { WORLD_SCENERY } from '@/constants/world'
 import { worldsApi } from '@/services/worlds'
 
+import { GenesisWizard } from './components/GenesisWizard'
+
 /**
- * 创世流程说明条：全站唯一的创建入口就在这里。
+ * 创世殿：全站唯一的创建入口。
  *
- * 当前表单覆盖「天地初定」「立下天道」与最终提交，
- * 初始角色与关系的联合创建尚未有事务契约，因此标注为待接入。
+ * 分步只改变呈现，提交仍是最后一步一次 POST；草稿留在页面内存，
+ * 中途离开即重填，不写入 localStorage。
  */
-const STEP_LIST = 'grid grid-cols-4 gap-px overflow-hidden rounded-[4px] border border-[#c9a66e2e] bg-[#c9a66e1f] max-[760px]:grid-cols-2'
-
-const STEP_ITEM =
-  'flex flex-col gap-1 bg-[#101a1f] px-4 py-3 text-left ' +
-  '[&>span]:text-[9px] [&>span]:tracking-[2px] [&>span]:text-[#8e9a95] ' +
-  '[&>strong]:text-[13px] [&>strong]:font-normal [&>strong]:tracking-[2px] [&>strong]:text-[#e4d9c4] ' +
-  '[&>small]:text-[11px] [&>small]:leading-[1.7] [&>small]:text-[#8e9a95]'
-
 export function WorldCreatePage() {
   const navigate = useNavigate()
 
@@ -37,21 +30,8 @@ export function WorldCreatePage() {
         <p>落笔定山河，为新的世界写下最初的法则。创建只在这里发生。</p>
       </header>
 
-      <ol className={STEP_LIST} aria-label="创世流程">
-        {GENESIS_STEPS.map((step, index) => (
-          <li key={step.title} className={STEP_ITEM}>
-            <span>
-              {String(index + 1).padStart(2, '0')} · {step.ready ? '本页完成' : '待接入'}
-            </span>
-            <strong className={step.ready ? undefined : 'opacity-60!'}>{step.title}</strong>
-            <small>{step.hint}</small>
-          </li>
-        ))}
-      </ol>
-
       <div className="mt-8 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-8 max-[1000px]:grid-cols-1">
-        <WorldEditor
-          submitLabel="开辟世界"
+        <GenesisWizard
           onSubmit={worldsApi.create}
           onSaved={(world) => navigate(`/worlds/${world.id}`)}
         />

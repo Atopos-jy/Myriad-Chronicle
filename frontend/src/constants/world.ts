@@ -99,14 +99,20 @@ export const WORLD_COLLECTIONS: WorldCollection[] = [
 ]
 
 /**
- * 创世殿的四步流程（设计文档 5.3）。
+ * 创世殿的分步流程（设计文档 5.3 与 `docs/design/创世殿-分步创建流程.png`）。
  *
- * `ready` 表示当前表单已能完成的部分；后续步骤依赖角色与关系的联合创建契约，
- * 这里只做说明，不伪装成已经可用。
+ * 四步都必须能在当前表单里走完：草稿只存在页面内存，提交仍是最后一步一次
+ * `POST /worlds`，没有草稿接口。因此「孕育众生」不在这一步里 —— 初始角色与
+ * 关系的联合创建还没有事务契约，把它排成一步只会让用户走到一个过不去的关卡，
+ * 创建完成后去众生谱补更实际。
+ *
+ * `key` 决定这一步渲染哪一组字段，字段本身仍由 `WorldEditorFields` 定义。
  */
-export const GENESIS_STEPS: Array<{ title: string; hint: string; ready: boolean }> = [
-  { title: '天地初定', hint: '名称、题材、时代与背景', ready: true },
-  { title: '立下天道', hint: '世界规则、力量体系与约束', ready: true },
-  { title: '孕育众生', hint: '初始角色、人格、目标与关系', ready: false },
-  { title: '开启纪元', hint: '确认设定并进入观天台', ready: true },
+export type GenesisStepKey = 'origin' | 'land' | 'law' | 'confirm'
+
+export const GENESIS_STEPS: Array<{ key: GenesisStepKey; title: string; hint: string }> = [
+  { key: 'origin', title: '天地初定', hint: '世界之名、题材与本初的来历' },
+  { key: 'land', title: '山河文明', hint: '时代、风土、力量与地理' },
+  { key: 'law', title: '天地法则', hint: '生死的界限、力量的禁忌与人间秩序' },
+  { key: 'confirm', title: '开启纪元', hint: '复核设定，落笔成世' },
 ]
