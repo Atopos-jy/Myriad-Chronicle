@@ -18,11 +18,40 @@
 
 ## 前端目录结构
 
-- 一个页面一个目录：路由入口固定为 `frontend/src/pages/<page>/index.tsx`，如 `pages/worlds/`、`pages/world-detail/`。
-- 只被某个页面使用的组件放 `pages/<page>/components/`；跨页面复用才提升到 `src/components/<domain>/`（`ui`、`character`、`world`、`agent` 等）。
-- 静态展示配置放 `src/constants/`：题材名称与封面在 `world.ts`，导航与筛选在 `navigation.ts`；页面里不再内联这类常量。
-- 常量只描述结构与语义，样式和布局留在组件里；图标使用 `lucide-react` 组件，不手写 SVG 或方块拼图标。
+### 顶层只有两类：分层与域
+
+- **分层**：`components/`（无业务通用 UI）、`constants/`（跨域展示常量）、`hooks/`（跨域 hook）、`layouts/`、`lib/`（与业务无关的底层封装，如 HTTP 实例与令牌读写）、`pages/`（路由入口）、`stores/`（全局状态）、`types/`（仅后端信封、SSE 帧与 `agent.ts`）。
+- **域**：单数实体名，且与后端路由模块一一对应 —— `world/`、`character/`、`place/`、`story/`。后端新增一个路由模块，前端新增一个同名域，不再单独讨论「这个文件该放哪」。
+- 新增顶层目录前先判断它是「一类文件」还是「一个业务」，两者不并列。域用单数、页面用任务名：`world/` 是域，`pages/worlds/`、`pages/world-atlas/`、`pages/world-characters/` 是页面。
+
+### 域内结构
+
+一个域自带它的类型、接口与呈现，不再散落回分层目录：
+
+- `types.ts` 该域类型；`api.ts` 该域请求；`presentation.ts` 字段格式化与展示规则（题材名、封面回退等）。
+- 只服务该域的组件放 `components/`，专属 hook 放 `hooks/`，专属常量放 `constants.ts`。
+- 域之间不 import 对方的内部文件；确需共用时提到 `components/ui/`、`lib/` 或 `stores/`，并说明为什么它是跨域能力。
+- 域内不写 `index.ts` 统一导出：直接引用具体文件，避免循环依赖和整域被打包。
+
+### 页面
+
+- 一个页面一个目录，路由入口固定 `pages/<page>/index.tsx`，如 `pages/worlds/`、`pages/world-atlas/`。
+- 只被某个页面使用的组件放 `pages/<page>/components/`；**出现第二个消费方的那一刻就下沉**，不允许先放共享层以后再说。
+- 页面之间不得互相 import。跨页面共用的界面下沉到域或 `components/ui/`。
 - 页面入口只持有状态与副作用，视觉分区拆成子组件；单个文件超过约 150 行就该考虑拆分。
+
+### 命名与常量
+
+- 常量只描述结构与语义，样式和布局留在组件里；图标使用 `lucide-react` 组件，不手写 SVG 或方块拼图标。
+- 导航与筛选这类跨页配置留在 `src/constants/navigation.ts`；属于某个域的名称、封面与文案放该域 `presentation.ts`，页面里不内联。
+
+### 例外
+
+- `components/agent/` 暂留共享层：Agent 可视化目前只有 `pages/chat/` 消费，按规则应放 `pages/chat/components/`；保留是因为它对应一条独立的 SSE 数据链路，后续观天台可能复用。一旦出现第二个消费方，即转为独立的 `agent/` 域。
+
+### 迁移状态
+
+域切片按域逐个推进。未迁移的域仍临时落在 `components/<domain>/`、`services/`、`constants/`，该域迁移完成后删除旧位置；`services/` 最终应清空并移除，业务接口只存在域内 `api.ts`。
 
 ## 前端样式
 
