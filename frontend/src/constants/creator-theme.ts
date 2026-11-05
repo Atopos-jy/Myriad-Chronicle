@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 造境主题（墨色底 + 暖金描边）的共享样式串。
  *
  * 只放 className，不新建样式表；这些串在多个页面重复出现，集中在此避免复制。
@@ -86,9 +86,9 @@ export const CREATOR_SKIP =
   'fixed -top-[60px] left-5 z-100 bg-[#0c1418] px-[18px] py-2.5 focus:top-2.5'
 
 export const CREATOR_HEADER =
-  'flex h-[76px] items-center gap-16 border-b border-[#c9a66e38] bg-[#0c1418f5] px-[4%] ' +
+  'flex h-[76px] items-center gap-16 border-b border-[#c9a66e38] bg-[#0c1418f5] pr-[4%] ' +
   'max-[1100px]:gap-[30px] ' +
-  'max-[760px]:h-16 max-[760px]:gap-3 max-[760px]:px-5'
+  'max-[760px]:h-16 max-[760px]:gap-3 max-[760px]:pr-5'
 
 /** 品牌标识：竖排印章 + 小号英文副标题 */
 export const CREATOR_BRAND =
@@ -144,50 +144,21 @@ export const CREATOR_DRAWER_NAV =
 // ---------------- 世界工作空间 ----------------
 
 /**
- * 工作空间外壳：左侧导航导轨 + 右侧「世界身份栏 + 内容列」。
+ * 工作空间外壳：左侧导航导轨 + 右侧内容列。
  *
- * 用 grid 区域描述三种元素的相对位置，而不依赖 DOM 顺序：
- * - 桌面：`nav` 贯通两行（header、main 在右列），导轨保持完整高度；
- * - 手机：改为 `header → nav → main`，世界身份先于任务导航出现。
+ * 世界身份已并入平台顶栏，外壳只剩两种元素，仍用 grid 区域描述位置：
+ * - 桌面：`nav` 与 `main` 左右并列，导轨保持完整高度；
+ * - 手机：改为 `nav → main`。
  *
- * 最小高度按 `100dvh - 76px`（平台顶栏，手机 64px）计算，观天台画布再用
- * `calc(100dvh - 156px)` 扣掉身份栏的 80px，正好填满视口。
+ * 最小高度按 `100dvh - 76px`（平台顶栏，手机 64px）计算，观天台画布沿用
+ * 同一算式，正好填满视口。
  */
 export const WORKSPACE_SHELL =
-  'grid min-h-[calc(100dvh-76px)] grid-cols-[182px_minmax(0,1fr)] grid-rows-[auto_1fr] ' +
-  "[grid-template-areas:'nav_header'_'nav_main'] " +
+  'grid min-h-[calc(100dvh-76px)] grid-cols-[182px_minmax(0,1fr)] grid-rows-[1fr] ' +
+  "[grid-template-areas:'nav_main'] " +
   'max-[1100px]:grid-cols-[150px_minmax(0,1fr)] ' +
   'max-[760px]:min-h-[calc(100dvh-64px)] ' +
-  "max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_auto_1fr] max-[760px]:[grid-template-areas:'header'_'nav'_'main']"
-
-/**
- * 世界身份栏：只负责底色、高度与分隔线，左右留白交给内部 PageContainer，
- * 这样返回箭头与正文共享同一条左对齐基线。
- *
- * 桌面固定 80px —— 观天台画布按 `100dvh - 76px(平台顶栏) - 80px` 计算高度，
- * 这里一旦被内容撑高，画布就会溢出视口。
- */
-export const WORKSPACE_HEADER =
-  'h-20 border-b border-[#c9a66e38] bg-[#101b20] [grid-area:header] max-[760px]:h-auto'
-
-export const WORKSPACE_IDENTITY =
-  '[&>span]:text-[9px] [&>span]:tracking-[3px] [&>span]:text-[#b4a382] ' +
-  '[&_h1]:m-0 [&_h1]:mt-1 [&_h1]:text-2xl [&_h1]:font-normal [&_h1]:tracking-[3px] ' +
-  'max-[760px]:[&>span]:text-[8px] max-[760px]:[&>span]:tracking-[1px] ' +
-  'max-[760px]:[&_h1]:text-xl'
-
-export const WORKSPACE_CLOCK =
-  'ml-auto flex items-center gap-5 text-xs text-[#d8c6a6] ' +
-  '[&>span]:rounded-[3px] [&>span]:border [&>span]:border-[#c9a66e38] [&>span]:px-2.5 ' +
-  '[&>span]:py-[5px] [&>span]:text-[10px] [&>span]:text-[#b9c1ad] [&>p]:m-0 ' +
-  'max-[760px]:flex-col max-[760px]:items-end max-[760px]:gap-1 max-[760px]:text-[10px] ' +
-  'max-[760px]:[&>span]:px-1.5 max-[760px]:[&>span]:py-0.5 max-[760px]:[&>span]:text-[8px]'
-
-/** 世界身份栏内的排布：与页面内容共用同一 PageContainer 留白 */
-export const WORKSPACE_HEADER_ROW =
-  'flex h-full items-center gap-5 ' +
-  'max-[760px]:h-auto max-[760px]:min-h-[85px] max-[760px]:flex-wrap max-[760px]:gap-2 ' +
-  'max-[760px]:py-3'
+  "max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_1fr] max-[760px]:[grid-template-areas:'nav'_'main']"
 
 /**
  * 侧栏导航项。未开放项（span）与可用项（a）共用外观，
@@ -304,7 +275,3 @@ export const EDITOR_FOOTER =
   'mt-7 flex items-center justify-between gap-5 border-t border-[#c9a66e38] pt-5 ' +
   'max-[600px]:flex-col max-[600px]:items-stretch max-[600px]:gap-2 ' +
   'max-[600px]:[&_.creator-gold-button]:w-full'
-
-
-
-

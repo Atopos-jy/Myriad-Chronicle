@@ -35,6 +35,7 @@ export function CreatorShell() {
   const logout = useAuthStore((s) => s.logout)
   const location = useLocation()
   const [navOpen, setNavOpen] = useState(false)
+  const [worldHeader, setWorldHeader] = useState<HTMLDivElement | null>(null)
   const activeTarget = resolveActiveTarget(location.pathname)
   const closeNav = () => setNavOpen(false)
 
@@ -44,7 +45,7 @@ export function CreatorShell() {
         跳到主要内容
       </a>
 
-      <header className={CREATOR_HEADER}>
+      <header className={`${CREATOR_HEADER} has-[#world-header-slot:not(:empty)]:gap-3`}>
         <Link className={CREATOR_BRAND} to="/worlds" aria-label="万象境 · 我的世界">
           <Orbit size={29} strokeWidth={1} aria-hidden />
           <span>
@@ -53,7 +54,8 @@ export function CreatorShell() {
           <i>造境</i>
         </Link>
 
-        <nav className={CREATOR_NAV_LIST} aria-label="主导航">
+        <div id="world-header-slot" ref={setWorldHeader} className="peer min-w-0 empty:hidden" />
+        <nav className={`${CREATOR_NAV_LIST} peer-has-[*]:hidden`} aria-label="主导航">
           {PLATFORM_NAV.map((item) => (
             <Link
               key={item.to}
@@ -83,7 +85,7 @@ export function CreatorShell() {
 
         <Button
           variant="plain"
-          className={CREATOR_MENU_BUTTON}
+          className={`${CREATOR_MENU_BUTTON} peer-has-[*]:hidden`}
           aria-label="打开导航"
           aria-expanded={navOpen}
           aria-haspopup="dialog"
@@ -109,7 +111,7 @@ export function CreatorShell() {
       </Drawer>
 
       <main id="creator-main">
-        <Outlet />
+        <Outlet context={worldHeader} />
       </main>
     </div>
   )

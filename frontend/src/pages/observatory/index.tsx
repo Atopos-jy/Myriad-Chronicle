@@ -26,7 +26,7 @@ export function ObservatoryPage() {
 
   return (
     <div>
-      <div className="relative h-[calc(100dvh-156px)] min-h-[700px] overflow-hidden bg-[#17242a] max-[760px]:h-auto max-[760px]:min-h-[800px] max-[760px]:pt-[570px]">
+      <div className="relative h-[calc(100dvh-76px)] min-h-[700px] overflow-hidden bg-[#17242a] max-[760px]:h-auto max-[760px]:min-h-[800px] max-[760px]:pt-[570px]">
         <WorldScene world={world} zoom={zoom} onZoom={setZoom} />
 
         <div

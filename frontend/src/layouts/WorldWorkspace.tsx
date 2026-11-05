@@ -1,5 +1,6 @@
 import { ArrowLeft, RefreshCw } from 'lucide-react'
-import { Link, NavLink, Outlet, useParams } from 'react-router-dom'
+import { createPortal } from 'react-dom'
+import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { PageContainer } from '@/components/ui/PageContainer'
@@ -8,10 +9,6 @@ import {
   CREATOR_ERROR,
   CREATOR_ICON_BUTTON,
   CREATOR_OUTLINE_BUTTON,
-  WORKSPACE_CLOCK,
-  WORKSPACE_HEADER,
-  WORKSPACE_HEADER_ROW,
-  WORKSPACE_IDENTITY,
   WORKSPACE_MAIN,
   WORKSPACE_NAV_ITEM,
   WORKSPACE_NAV_SOON,
@@ -32,6 +29,7 @@ export function WorldWorkspace() {
 
 function WorkspaceContent({ worldId }: { worldId: string | undefined }) {
   const { data, error, loading, reload } = useObservedWorld(worldId)
+  const worldHeader = useOutletContext<HTMLDivElement | null>()
 
   if (!data && loading) {
     return (
@@ -87,31 +85,20 @@ function WorkspaceContent({ worldId }: { worldId: string | undefined }) {
         </div>
       </nav>
 
-      <header className={WORKSPACE_HEADER}>
-        {/* 用与正文相同的容器收口左右留白，返回箭头与内容左边界对齐 */}
-        <PageContainer className={WORKSPACE_HEADER_ROW}>
+      {worldHeader && createPortal(
+        <div className="flex min-w-0 items-center gap-2 border-l border-[#c9a66e38] pl-2">
           <Link to="/worlds" className={CREATOR_ICON_BUTTON} aria-label="返回我的世界">
-            <ArrowLeft size={19} />
+            <ArrowLeft size={19} aria-hidden />
           </Link>
-          <div className={WORKSPACE_IDENTITY}>
-            <span>万象境 / 此间天地</span>
-            <h1>{data.world.name}</h1>
-          </div>
-          <div className={WORKSPACE_CLOCK}>
-            <span>静观模式</span>
-            <p>{worldTime(data.world)}</p>
-          </div>
-          <Button
-            variant="plain"
-            className={CREATOR_ICON_BUTTON}
-            aria-label="刷新世界记录"
-            disabled={loading}
-            onClick={() => void reload()}
-          >
+          <h1 className="m-0 min-w-0 truncate text-base font-normal text-[#ead4ad]" title={data.world.name}>{data.world.name}</h1>
+          <span className="shrink-0 pl-2 text-xs text-[#b4a382] max-[950px]:hidden">静观模式 · {worldTime(data.world)}</span>
+          <Button variant="plain" className={CREATOR_ICON_BUTTON} aria-label="刷新世界记录"
+            disabled={loading} onClick={() => void reload()}>
             <RefreshCw size={17} aria-hidden />
           </Button>
-        </PageContainer>
-      </header>
+        </div>,
+        worldHeader,
+      )}
 
       <div className={WORKSPACE_MAIN}>
         {error && (
