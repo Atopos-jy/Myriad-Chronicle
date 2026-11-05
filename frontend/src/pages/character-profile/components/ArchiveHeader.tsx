@@ -13,7 +13,7 @@ interface Props {
 
 export function ArchiveHeader({ character, loading, onEdit, onRefresh }: Props) {
   return (
-    <header className="relative isolate mt-5 mb-7 overflow-hidden rounded border border-[#c9a66e30] px-7 py-8 max-[640px]:px-5">
+    <header className="relative isolate mb-7 overflow-hidden rounded border border-[#c9a66e30] px-7 py-8 max-[640px]:px-5">
       <img src={CHARACTER_ART} alt="" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-right opacity-40" />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#08171d] via-[#08171dcc] to-[#08171d50]" />
       <div className="flex flex-wrap items-start justify-between gap-6">

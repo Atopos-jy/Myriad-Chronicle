@@ -29,9 +29,6 @@ const TABS_TRIGGER =
   'data-[state=active]:border-[#d9b783]! data-[state=active]:text-[#eadbc2]! ' +
   'focus-visible:ring-0!'
 
-const BACK_LINK =
-  'inline-flex items-center gap-2 text-xs text-[#b8b6ac] transition hover:text-[#e0cfb0]'
-
 export function CharacterProfilePage() {
   const { characterId } = useParams<{ characterId: string }>()
   const { world, characters, relationships, events, loading, reload } = useWorldWorkspace()
@@ -70,10 +67,6 @@ export function CharacterProfilePage() {
 
   return (
     <PageContainer className="pt-[34px] pb-[60px] text-[#e7dfcf] max-[640px]:pt-6 max-[640px]:pb-10">
-      <Link to={listPath} className={BACK_LINK}>
-        ← 众生谱
-      </Link>
-
       <ArchiveHeader character={character} loading={loading} onEdit={() => setEditing(true)} onRefresh={() => void refresh()} />
 
       {error && (
