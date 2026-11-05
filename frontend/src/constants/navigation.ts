@@ -22,7 +22,7 @@ export const PLATFORM_NAV = [
 /**
  * 世界工作空间的任务导航，顺序与设计文档 4.4 一致。
  *
- * 三个尚未注册路由的入口用 `soon` 标记：渲染成不可点的 span，
+ * 尚未注册路由的入口用 `soon` 标记：渲染成不可点的 span，
  * 不伪装成可用模块。山河志统一地点、地理与势力（设计文档 5.6），
  * 目标路由是 `/atlas`，早期 `/factions` 规划不再保留。
  *
@@ -40,8 +40,8 @@ export const WORLD_WORKSPACE_NAV: Array<{
   { label: '众生谱', segment: 'characters', icon: Users, nested: true },
   { label: '山河志', segment: 'atlas', icon: MapIcon },
   { label: '天机录', segment: 'events', icon: ScrollText },
-  { label: '命运长河', segment: 'timeline', icon: History, soon: true },
-  { label: '万象史书', segment: 'chronicles', icon: BookOpen, soon: true },
+  { label: '命运长河', segment: 'timeline', icon: History },
+  { label: '万象史书', segment: 'chronicles', icon: BookOpen },
   { label: '世界设定', segment: 'settings', icon: Settings2 },
 ]
 

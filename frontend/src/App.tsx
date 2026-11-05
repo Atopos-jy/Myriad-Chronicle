@@ -12,6 +12,8 @@ import { WorldCharactersPage } from '@/pages/world-characters'
 import { CharacterProfilePage } from '@/pages/character-profile'
 import { WorldAtlasPage } from '@/pages/world-atlas'
 import { WorldEventsPage } from '@/pages/world-events'
+import { WorldTimelinePage } from '@/pages/world-timeline'
+import { ChapterReaderPage } from '@/pages/chapter-reader'
 import { WorldSettingsPage } from '@/pages/world-settings'
 import { NotFoundPage } from '@/pages/not-found'
 import { ChatPage } from '@/pages/chat'
@@ -34,6 +36,9 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         <Route element={<RequireAuth />}>
+          <Route path="worlds/:worldId/timeline" element={<WorldTimelinePage />} />
+          <Route path="worlds/:worldId/chronicles" element={<ChapterReaderPage />} />
+          <Route path="worlds/:worldId/chronicles/:chapterId" element={<ChapterReaderPage />} />
           <Route element={<CreatorShell />}>
             <Route path="/" element={<Navigate to="/worlds" replace />} />
             <Route path="worlds" element={<MyWorldsPage />} />
