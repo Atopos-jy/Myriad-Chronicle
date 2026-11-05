@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Mountain, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
@@ -9,6 +10,7 @@ import {
 import { WORLD_SCENERY } from '@/constants/world'
 import { worldsApi } from '@/services/worlds'
 
+import { GenesisLanding } from './components/GenesisLanding'
 import { GenesisWizard } from './components/GenesisWizard'
 
 /**
@@ -19,6 +21,9 @@ import { GenesisWizard } from './components/GenesisWizard'
  */
 export function WorldCreatePage() {
   const navigate = useNavigate()
+  const [started, setStarted] = useState(false)
+
+  if (!started) return <GenesisLanding onStart={() => setStarted(true)} />
 
   return (
     <PageContainer className="pt-9 pb-16 text-[#e7dfcf] max-[600px]:pt-6 max-[600px]:pb-10">
