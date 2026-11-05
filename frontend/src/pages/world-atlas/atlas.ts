@@ -14,6 +14,9 @@ import type { PlaceKind } from '@/types/domain'
 /** 逻辑画布尺寸，只影响 SVG viewBox 与落点换算 */
 export const ATLAS_CANVAS = { width: 1000, height: 700 } as const
 
+/** 用户提供的地图意象；实际地点由坐标标记表达。 */
+export const ATLAS_ART = '/images/atlas/landscape.webp'
+
 export interface PlaceKindMeta {
   label: string
   icon: LucideIcon

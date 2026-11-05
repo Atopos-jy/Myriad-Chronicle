@@ -12,27 +12,17 @@
  */
 
 import { useMemo, useState } from 'react'
-import { MapPin, Plus, Search } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 
 import { Button } from '@/components/ui/Button'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { Select, TextInput } from '@/components/ui/Field'
-import { PLACE_KIND_OPTIONS } from './atlas'
-import {
-  CREATOR_EYEBROW,
-  CREATOR_OUTLINE_BUTTON,
-  CREATOR_SEARCH,
-  CREATOR_SEARCH_INPUT,
-  WORKSPACE_EVENT_FILTERS,
-  WORKSPACE_PAGE_HEADING,
-  WORKSPACE_SOURCE_NOTE,
-} from '@/constants/creator-theme'
-import { worldScenery } from '@/constants/world'
+import { ATLAS_ART } from './atlas'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useWorldWorkspace } from '@/layouts/world-workspace-context'
 import { placesApi } from '@/services/places'
-import type { Place, PlaceKind } from '@/types/domain'
+import type { Place } from '@/types/domain'
 
+import { AtlasToolbar } from './components/AtlasToolbar'
 import { PlaceCanvas } from './components/PlaceCanvas'
 import { PlaceDetailDrawer } from './components/PlaceDetailDrawer'
 import { PlaceFormDialog } from './components/PlaceFormDialog'
@@ -121,53 +111,9 @@ export function WorldAtlasPage() {
 
   return (
     <PageContainer className="py-9 max-[760px]:py-[27px]">
-      <header className={WORKSPACE_PAGE_HEADING}>
-        <p className={CREATOR_EYEBROW}>THE LANDSCAPE OF THIS WORLD</p>
-        <h2>山河志</h2>
-        <p>山川为骨，去处为脉。地点先立项，再在地图上落定它的方位。</p>
-      </header>
-
-      <p className={WORKSPACE_SOURCE_NOTE}>
-        底图只是题材意象，方位由地点自己的坐标决定：落点之后不会被其它地点的增删挪动。
-        未落点的地点排在下方，选中再点地图即定位。层级仍由上级地点表达，「在此」的角色按
-        当前位置名称匹配派生，不是关联数据。
-      </p>
-
-      <div className={WORKSPACE_EVENT_FILTERS}>
-        <div className={CREATOR_SEARCH}>
-          <Search size={16} aria-hidden />
-          <TextInput
-            unstyled
-            aria-label="搜索地点"
-            value={query}
-            placeholder="搜索地点、地志或在此的角色…"
-            className={CREATOR_SEARCH_INPUT}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <div className="w-[132px]">
-          <Select
-            options={PLACE_KIND_OPTIONS}
-            value={kindFilter}
-            aria-label="按地理形态筛选"
-            onChange={(e) => setKindFilter(e.target.value as PlaceKind | '')}
-          />
-        </div>
-        <span className="text-[11px] text-[#8e9a95]">
-          {loading
-            ? '正在读取地点…'
-            : keyword || kindFilter
-              ? `命中 ${hitCount} 处 · 共 ${places.length} 处`
-              : `共 ${places.length} 处 · ${unplaced.length} 处待落点`}
-        </span>
-        <Button
-          variant="plain"
-          className={CREATOR_OUTLINE_BUTTON}
-          onClick={() => setForm({ place: null, parentId: null })}
-        >
-          <Plus size={14} aria-hidden /> 新增地点
-        </Button>
-      </div>
+      <AtlasToolbar query={query} kindFilter={kindFilter} total={places.length} hitCount={hitCount}
+        unplacedCount={unplaced.length} loading={loading} onQuery={setQuery} onKindFilter={setKindFilter}
+        onCreate={() => setForm({ place: null, parentId: null })} />
 
       {error && (
         <div className="mb-5 flex items-center justify-between gap-4 border border-[#aa6a575b] p-4 text-[13px] text-[#e2b8a4]">
@@ -184,7 +130,10 @@ export function WorldAtlasPage() {
         selectedId={selectedId}
         placing={placing}
         dimmedIds={dimmedIds}
-        scenery={worldScenery(world.genre)}
+        scenery={ATLAS_ART}
+        worldName={world.name}
+        loading={loading}
+        onCancelPlace={() => setPlacing(null)}
         onSelect={(place) => setSelectedId(place.id)}
         onPlace={(position) => void drop(position)}
       />
@@ -192,30 +141,21 @@ export function WorldAtlasPage() {
       <UnplacedPlaces
         places={unplaced}
         allPlaces={places}
+        placingId={placing?.id ?? null}
+        dimmedIds={dimmedIds}
+        onView={(place) => {
+          setPlacing(null)
+          setSelectedId(place.id)
+        }}
         onPick={(place) => {
           setSelectedId(null)
           setPlacing(place)
         }}
       />
 
-      {placing && (
-        <p className="mt-3 flex items-center gap-3 text-[11px] text-[#b4a382]">
-          <MapPin size={13} aria-hidden /> 正在为「{placing.name}」选择位置，
-          <Button variant="plain" className="underline!" onClick={() => setPlacing(null)}>
-            取消
-          </Button>
-        </p>
-      )}
-
-      {places.length > 0 && placed.length === 0 && !loading && (
-        <p className="mt-3 text-[11px] text-[#7f8b86]">
-          地图还是空的：先在上方待放置区选一处地点，再点地图落点。
-        </p>
-      )}
-
       {unlinked.length > 0 && (
         <p className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-[#8e9a95]">
-          <MapPin size={13} aria-hidden /> 世界设定中提及但尚未立为地点：
+          <MapPin size={13} aria-hidden /> 待补地志 · 世界设定中提及的山川去处：
           {unlinked.map((name) => (
             <span key={name} className="rounded-[2px] border border-[#c9a66e2e] px-2 py-0.5">
               {name}
