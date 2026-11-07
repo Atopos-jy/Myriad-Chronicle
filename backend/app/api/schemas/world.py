@@ -75,3 +75,15 @@ class WorldListItem(BaseModel):
     created_at: datetime
     updated_at: datetime
     character_count: int = 0
+
+
+class PublicWorldItem(BaseModel):
+    """公开目录只返回创作者明确授权展示的简介字段。"""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    name: str
+    description: str
+    genre: str
+    created_at: datetime
+    updated_at: datetime

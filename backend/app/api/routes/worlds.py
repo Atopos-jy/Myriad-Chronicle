@@ -1,6 +1,6 @@
 """世界路由：故事世界的增删改查。
 
-所有接口要求登录，且只能操作自己创建的世界。
+所有接口要求登录。公开目录只展示授权简介，管理接口仅限归属者。
 """
 
 from uuid import UUID
@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_owned_world
 from app.api.response import ApiResponse, ok
-from app.api.schemas.world import WorldCreate, WorldListItem, WorldOut, WorldUpdate
+from app.api.schemas.world import PublicWorldItem, WorldCreate, WorldListItem, WorldOut, WorldUpdate
 from app.models.character import Character
 from app.models.user import User
 from app.models.world import World
@@ -23,6 +23,15 @@ router = APIRouter(tags=["worlds"])
 def _get_world(session: Session, world_id: UUID, user: User) -> World:
     """取世界并校验归属（越权与不存在都按 404 处理）。"""
     return get_owned_world(world_id, user, session)
+
+
+@router.get("/discover/worlds", response_model=ApiResponse[list[PublicWorldItem]])
+def discover_worlds(
+    session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
+) -> ApiResponse[list[PublicWorldItem]]:
+    stmt = select(World).where(World.setting.contains({"discoverable": True})).order_by(World.updated_at.desc())
+    return ok([PublicWorldItem.model_validate(world) for world in session.scalars(stmt)])
 
 
 @router.get("/worlds", response_model=ApiResponse[list[WorldListItem]])

@@ -26,6 +26,8 @@ export interface WorldListItem {
   character_count: number
 }
 
+export type PublicWorldItem = Omit<WorldListItem, 'character_count'>
+
 /** 世界详情 */
 export interface World {
   id: string

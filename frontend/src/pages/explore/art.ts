@@ -10,6 +10,3 @@ export const EXPLORE_ART = {
   world: '/images/explore/world-landscape.webp',
   ornament: '/images/explore/mountain-ornament.png',
 }
-
-/** 当前预览使用用户指定的已有世界，不创建示例记录。 */
-export const EXPLORE_PREVIEW_WORLD_NAME = '神仙不渡'

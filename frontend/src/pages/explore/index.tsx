@@ -1,4 +1,4 @@
-﻿/** 诸天万界：按设计图展示世界意象，只预览用户指定的现有世界。 */
+/** 诸天万界：按设计图展示世界意象，展示创作者已公开的世界简介。 */
 
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -7,9 +7,8 @@ import { ErrorBar } from '@/components/ui/Feedback'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { EXPLORE_SORT_OPTIONS } from '@/constants/navigation'
 import { worldsApi } from '@/services/worlds'
-import type { WorldListItem } from '@/types/domain'
+import type { PublicWorldItem } from '@/types/domain'
 
-import { EXPLORE_PREVIEW_WORLD_NAME } from './art'
 
 import { DiscoveryHero } from './components/DiscoveryHero'
 import { ExploreFilters } from './components/ExploreFilters'
@@ -17,7 +16,7 @@ import { WorldGridSection } from './components/WorldGridSection'
 
 export function ExplorePage() {
   const [params, setParams] = useSearchParams()
-  const [worlds, setWorlds] = useState<WorldListItem[]>([])
+  const [worlds, setWorlds] = useState<PublicWorldItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -28,7 +27,7 @@ export function ExplorePage() {
 
   useEffect(() => {
     let active = true
-    worldsApi.list()
+    worldsApi.discover()
       .then((list) => { if (active) setWorlds(list) })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : '加载世界列表失败')
@@ -51,13 +50,15 @@ export function ExplorePage() {
   const clearFilters = () => setParams(new URLSearchParams(), { replace: true })
 
   const visible = useMemo(() => {
-    // 仅使用接口实际返回的「神仙不渡」；不存在就留空，不补示例或扩大访问权限。
-    const world = worlds.find((item) => item.name === EXPLORE_PREVIEW_WORLD_NAME)
-    if (!world || (genre && world.genre !== genre)) return []
     const query = keyword.trim().toLowerCase()
-    if (query && !`${world.name} ${world.description}`.toLowerCase().includes(query)) return []
-    return [world]
-  }, [worlds, genre, keyword])
+    const matched = worlds.filter((world) =>
+      (!genre || world.genre === genre) &&
+      (!query || `${world.name} ${world.description}`.toLowerCase().includes(query)),
+    )
+    return sort === 'new'
+      ? matched.sort((left, right) => Date.parse(right.updated_at) - Date.parse(left.updated_at))
+      : matched.sort((left, right) => Date.parse(right.created_at) - Date.parse(left.created_at))
+  }, [worlds, genre, keyword, sort])
   const filtering = Boolean(genre || keyword.trim() || sort !== 'new')
 
   return (
