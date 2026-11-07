@@ -28,6 +28,10 @@ npm install        # 首次
 npm run dev
 ```
 
+# 4. 账号和密码
+账号：demo@myriad.local   密码：myriad1234
+
+
 打开 <http://localhost:5180>。
 
 - 后端接口文档：<http://127.0.0.1:8003/docs>
