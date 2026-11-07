@@ -333,6 +333,7 @@ export const EVENT_TYPE_LABEL: Record<string, string> = {
   world: '世界变化',
   user_choice: '用户选择',
   ending: '结局',
+  oracle: '神谕',
 }
 
 export interface Chapter {

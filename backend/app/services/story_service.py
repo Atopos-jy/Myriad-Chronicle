@@ -294,7 +294,8 @@ def _chapter_out(chapter: Chapter) -> ChapterOut:
 
 
 async def advance(
-    session: Session, chapter: Chapter, world: World, payload: AdvanceRequest
+    session: Session, chapter: Chapter, world: World, payload: AdvanceRequest,
+    *, oracle: bool = False,
 ) -> AdvanceResult:
     """自动推进章节，直到停在等待用户选择或章节结束。
 
@@ -320,7 +321,11 @@ async def advance(
         # 闸门必须先于事件创建和状态迁移；拒绝时章节仍停在 IDLE。
         gate_text = (payload.event or "").strip() or f"第 {chapter.chapter_index} 章开始"
         check = await check_event(session, world, gate_text, characters)
+        if oracle and check.checked_by == "fallback":
+            raise StoryStateError("世界 Agent 暂未完成校验，神谕未传达")
         event = _create_event(session, chapter, world, payload.event, characters)
+        if oracle:
+            event.type = "oracle"
         event.result = {"world_check": check.model_dump(mode="json")}
         chapter.context = {
             **chapter.context,

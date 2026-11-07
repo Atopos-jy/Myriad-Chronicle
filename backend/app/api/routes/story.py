@@ -189,6 +189,54 @@ async def check_world_event(
         return ok(exc.result)
 
 
+@router.post("/worlds/{world_id}/step", response_model=ApiResponse[ChapterOut])
+async def step_world(
+    world_id: UUID,
+    payload: WorldStepRequest,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> ApiResponse[ChapterOut]:
+    world = get_owned_world(world_id, user, session)
+    try:
+        acquire_world_execution(session, world.id)
+        session.refresh(world)
+        existing = session.get(Chapter, payload.request_id)
+        if existing is not None:
+            if existing.world_id != world.id or not existing.context.get("manual_step"):
+                raise StoryStateError("请求标识已被使用")
+            return ok(ChapterOut.model_validate(existing))
+
+        last_index = session.scalar(
+            select(func.max(Chapter.chapter_index)).where(Chapter.world_id == world.id)
+        )
+        chapter = Chapter(
+            id=payload.request_id, world_id=world.id, chapter_index=(last_index or 0) + 1,
+            state="IDLE", title=payload.event[:32], context={},
+        )
+        session.add(chapter)
+        session.flush()
+        oracle = payload.kind == "oracle"
+        event_text = f"所选人物收到神谕：「{payload.event}」" if oracle else payload.event
+        await advance(session, chapter, world, AdvanceRequest(
+            event=event_text, participants=payload.participants, require_choice=False,
+        ), oracle=oracle)
+        chapter.context = {**chapter.context, "manual_step": True}
+        session.commit()
+        return ok(ChapterOut.model_validate(chapter))
+    except (WorldExecutionBusy, StoryStateError) as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except EventRejected as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=exc.result.reason or "事件不符合世界规则") from exc
+    except CharacterActError as exc:
+        session.rollback()
+        raise HTTPException(status_code=502, detail=f"角色决策失败：{exc}") from exc
+    except Exception:
+        session.rollback()
+        raise
+
+
 @router.post("/chapters/{chapter_id}/advance", response_model=ApiResponse[AdvanceResult])
 async def advance_chapter(
     chapter_id: UUID,

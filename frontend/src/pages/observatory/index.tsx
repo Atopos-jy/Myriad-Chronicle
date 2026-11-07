@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { CircleHelp, Compass, Feather, History, Plus, Settings2, Sparkles, Users } from 'lucide-react'
+import { CircleHelp, Feather, History, Plus, Settings2, Sparkles, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
-import { Modal } from '@/components/ui/Modal'
 import { useWorldWorkspace } from '@/layouts/world-workspace-context'
 import { eventRecords } from '@/utils/worldPresentation'
 
@@ -11,15 +10,16 @@ import { ObservationPanel, type Panel } from './components/ObservationPanel'
 import { OraclePreview } from './components/OraclePreview'
 import { WorldEvents } from './components/WorldEvents'
 import { WorldScene } from './components/WorldScene'
+import { WorldStepDialog } from './components/WorldStepDialog'
 
 /** 观天台：场景为主体，其余界面悬浮于世界之上。 */
 export function ObservatoryPage() {
-  const { world, characters, chapters, relationships, events } = useWorldWorkspace()
+  const { world, characters, chapters, relationships, events, reload } = useWorldWorkspace()
   const [panel, setPanel] = useState<Panel>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [eventsOpen, setEventsOpen] = useState(true)
   const [oracleOpen, setOracleOpen] = useState(false)
-  const [notice, setNotice] = useState(false)
+  const [stepOpen, setStepOpen] = useState(false)
   const [zoom, setZoom] = useState(1)
   const selected = characters.find((c) => c.id === selectedId) ?? null
   const toggle = (next: Panel) => setPanel(panel === next ? null : next)
@@ -69,10 +69,10 @@ export function ObservatoryPage() {
             <Settings2 size={22} strokeWidth={1.2} aria-hidden />
             <strong>规则</strong>
           </Link>
-          <Button variant="plain" onClick={() => setNotice(true)}>
+          <Button variant="plain" onClick={() => setStepOpen(true)}>
             <Feather size={22} strokeWidth={1.2} aria-hidden />
             <strong>推演</strong>
-            <small>待接入</small>
+
           </Button>
         </aside>
 
@@ -87,7 +87,7 @@ export function ObservatoryPage() {
         />
 
         <div className="absolute bottom-[241px] left-7 flex items-center gap-[7px] text-[10px] text-[#dccfb7] [text-shadow:0_1px_4px_#000] max-[760px]:top-[540px] max-[760px]:bottom-auto max-[760px]:left-5 max-[760px]:text-[9px]">
-          <CircleHelp size={13} aria-hidden /> 当前为观照界面，世界尚未自主演化
+          <CircleHelp size={13} aria-hidden /> 世界通过手动推演推进
         </div>
 
         <WorldEvents
@@ -103,26 +103,13 @@ export function ObservatoryPage() {
       {oracleOpen && (
         <OraclePreview
           characters={characters}
-          worldName={world.name}
+          worldId={world.id}
+          onSaved={() => void reload()}
           onClose={() => setOracleOpen(false)}
         />
       )}
 
-      {notice && (
-        <Modal
-          open
-          title="世界推演 · 待接入"
-          subtitle="天地先行，故事随后。"
-          onClose={() => setNotice(false)}
-          footer={<Button onClick={() => setNotice(false)}>知道了</Button>}
-        >
-          <div className="space-y-4 text-sm leading-7 text-stone-600">
-            <Compass size={28} className="text-amber-700" aria-hidden />
-            <p>未来将在这里控制世界步进，观察众生依据自己的目标与记忆行动。</p>
-            <p>本轮先整理世界工作空间，演化规则确认后再接入执行能力。</p>
-          </div>
-        </Modal>
-      )}
+      {stepOpen && <WorldStepDialog worldId={world.id} awaitingChoice={chapters.find((chapter) => chapter.state === 'USER_CHOICE')} onSaved={() => void reload()} onClose={() => setStepOpen(false)} />}
     </div>
   )
 }

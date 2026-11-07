@@ -34,6 +34,10 @@ function buildEventQuery(query: EventQuery): string {
 }
 
 export const storyApi = {
+  step: (worldId: string, input: { request_id: string; event: string; kind?: 'event' | 'oracle'; participants?: string[] }) =>
+    http.post<Chapter>(`/api/worlds/${worldId}/step`, input),
+  checkEvent: (worldId: string, input: { event: string; participants: string[] }) =>
+    http.post<{ allowed: boolean; reason: string; violations: string[]; checked_by: 'precheck' | 'world_agent' | 'fallback' }>(`/api/worlds/${worldId}/check`, input),
   getNovel: (chapterId: string) =>
     http.get<ChapterNovel | null>(`/api/chapters/${chapterId}/novel`),
   compileNovel: (chapterId: string) =>
