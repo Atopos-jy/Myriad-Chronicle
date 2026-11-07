@@ -57,7 +57,7 @@ function WorkspaceContent({ worldId }: { worldId: string | undefined }) {
 
   return (
     <div className={WORKSPACE_SHELL}>
-      <nav className={WORKSPACE_SIDEBAR} aria-label="世界导航">
+      <nav className={`${WORKSPACE_SIDEBAR} min-h-0 min-[761px]:overflow-y-auto`} aria-label="世界导航">
         <p>观世界 · 察众生</p>
         {WORLD_WORKSPACE_NAV.map((item) =>
           item.soon ? (

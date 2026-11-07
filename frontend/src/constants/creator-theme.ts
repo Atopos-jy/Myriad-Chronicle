@@ -154,11 +154,11 @@ export const CREATOR_DRAWER_NAV =
  * 同一算式，正好填满视口。
  */
 export const WORKSPACE_SHELL =
-  'grid min-h-[calc(100dvh-76px)] grid-cols-[182px_minmax(0,1fr)] grid-rows-[1fr] ' +
+  'grid h-[calc(100dvh-76px)] grid-cols-[182px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ' +
   "[grid-template-areas:'nav_main'] " +
   'max-[1100px]:grid-cols-[150px_minmax(0,1fr)] ' +
-  'max-[760px]:min-h-[calc(100dvh-64px)] ' +
-  "max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_1fr] max-[760px]:[grid-template-areas:'nav'_'main']"
+  'max-[760px]:h-[calc(100dvh-64px)] ' +
+  "max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_minmax(0,1fr)] max-[760px]:[grid-template-areas:'nav'_'main']"
 
 /**
  * 侧栏导航项。未开放项（span）与可用项（a）共用外观，
@@ -197,7 +197,7 @@ export const WORKSPACE_SIDEBAR_FOOTER =
   'mt-auto px-[15px] pt-[35px] text-[11px] leading-[2.2] tracking-[4px] text-[#a3916f] ' +
   'max-[760px]:hidden'
 
-export const WORKSPACE_MAIN = 'min-w-0 bg-[#0c151a] [grid-area:main]'
+export const WORKSPACE_MAIN = 'min-h-0 min-w-0 overflow-y-auto overscroll-y-contain bg-[#0c151a] [grid-area:main]'
 
 // ---------------- 工作空间内的普通内容页（天机录等） ----------------
 
