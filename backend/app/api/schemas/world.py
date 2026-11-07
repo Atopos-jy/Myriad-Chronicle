@@ -18,6 +18,8 @@ class WorldSetting(BaseModel):
     culture: str = Field("", description="文化体系")
     technology_level: str = Field("", description="科技水平")
     power_system: dict = Field(default_factory=dict, description="力量体系，如 {type: 武学, level: 9}")
+    discoverable: bool = False
+    narrative_tone: str = Field("", max_length=500)
 
 
 class WorldCreate(BaseModel):

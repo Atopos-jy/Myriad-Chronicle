@@ -22,12 +22,16 @@ export interface WorldEditorForm {
   magicRule: string
   socialRule: string
   extraRules: Record<string, string>
+  discoverable: boolean
+  narrativeTone: string
 }
 
 export function worldEditorForm(world?: World): WorldEditorForm {
   const power = world?.setting.power_system
   return {
     name: world?.name ?? '',
+    discoverable: world?.setting.discoverable === true,
+    narrativeTone: world?.setting.narrative_tone ?? '',
     description: world?.description ?? '',
     genre: world?.genre ?? 'wuxia',
     era: world?.setting.era ?? '',
@@ -101,6 +105,8 @@ export function worldEditorInput(form: WorldEditorForm, world?: World): WorldCre
       culture: form.culture.trim(),
       technology_level: form.technologyLevel.trim(),
       power_system: power,
+      discoverable: form.discoverable,
+      narrative_tone: form.narrativeTone.trim(),
     },
     rules,
   }

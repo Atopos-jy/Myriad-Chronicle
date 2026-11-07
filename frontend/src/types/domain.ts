@@ -11,6 +11,8 @@ export interface WorldSetting {
   culture: string
   technology_level: string
   power_system: Record<string, unknown>
+  discoverable?: boolean
+  narrative_tone?: string
 }
 
 /** 世界列表项（比详情多 character_count） */

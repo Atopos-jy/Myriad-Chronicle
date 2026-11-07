@@ -1,10 +1,9 @@
 import { useState } from 'react'
 
 import { PageContainer } from '@/components/ui/PageContainer'
-import { WorldEditor } from '@/components/world/WorldEditor'
-import { CREATOR_EYEBROW, EDITOR_HEADING } from '@/constants/creator-theme'
 import { useWorldWorkspace } from '@/layouts/world-workspace-context'
 import { worldsApi } from '@/services/worlds'
+import { SettingsForm } from './components/SettingsForm'
 
 export function WorldSettingsPage() {
   const { world, reload } = useWorldWorkspace()
@@ -18,13 +17,16 @@ export function WorldSettingsPage() {
   }
 
   return (
-    <PageContainer width="narrow" className="pt-9 pb-16 text-[#e7dfcf] max-[600px]:pt-6 max-[600px]:pb-10">
-      <header className={EDITOR_HEADING}>
-        <p className={CREATOR_EYEBROW}>
-          <span /> WORLD SETTINGS
-        </p>
-        <h1>世界设定</h1>
-        <p>修订「{world.name}」的基础设定与天地法则。</p>
+    <div className="relative isolate bg-[#111b24] text-[#e7dfcf]">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 overflow-hidden">
+        <img src="/images/explore/hero-landscape.webp" alt="" className="h-full w-full object-cover object-center opacity-70" />
+        <div className="absolute inset-0 bg-linear-to-r from-[#111b24] via-[#111b2480] to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#111b24] to-transparent" />
+      </div>
+      <PageContainer width="wide" className="px-[clamp(20px,3vw,48px)]! pt-6 pb-12">
+      <header className="mb-6">
+        <h1 className="m-0 flex items-center gap-3 text-[clamp(30px,4vw,48px)] font-semibold tracking-[4px] text-[#edc995]">世界设定<span className="rounded border border-[#bb5943] px-1 py-1 text-[10px] tracking-normal text-[#dc795f] [writing-mode:vertical-rl]">设定</span></h1>
+        <p className="mt-2 text-sm leading-7 text-[#d6c8b0]">修订「{world.name}」的基础设定与天地法则，构建此界的根基与气象。</p>
       </header>
 
       {refreshError && (
@@ -36,12 +38,13 @@ export function WorldSettingsPage() {
         </p>
       )}
 
-      <WorldEditor
-        initialWorld={world}
-        submitLabel="保存设定"
+      <SettingsForm
+        key={world.id}
+        world={world}
         onSubmit={(input) => worldsApi.update(world.id, input)}
         onSaved={refresh}
       />
-    </PageContainer>
+      </PageContainer>
+    </div>
   )
 }
