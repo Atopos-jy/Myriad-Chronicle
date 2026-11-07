@@ -23,7 +23,7 @@ export function ReaderPanels(props: Props) {
     <Modal open={props.panel !== null} onClose={props.onClose} title={props.panel === 'contents' ? '章节目录' : '阅读设置'}>
       {props.panel === 'contents' ? <ol className="m-0 list-none divide-y divide-stone-200 p-0">
         {props.chapters.map((chapter) => <li key={chapter.id} aria-current={chapter.id === props.chapterId ? 'page' : undefined} className="flex items-center justify-between gap-3 py-4 text-sm text-stone-600 aria-[current=page]:text-[#963e31]">
-          <Link to={`/worlds/${props.worldId}/chronicles/${chapter.id}`} onClick={props.onClose} className="min-w-0 flex-1 leading-7 hover:text-[#963e31]">{chapterNumber(chapter)} · {chapterName(chapter)}</Link><span className="shrink-0 text-[11px] text-stone-400">正文未提供</span>
+          <Link to={`/worlds/${props.worldId}/chronicles/${chapter.id}`} onClick={props.onClose} className="min-w-0 flex-1 leading-7 hover:text-[#963e31]">{chapterNumber(chapter)} · {chapterName(chapter)}</Link>
         </li>)}
         {!props.chapters.length && <li className="py-8 text-center text-sm text-stone-400">此界尚无篇目</li>}
       </ol> : <div className="space-y-6">

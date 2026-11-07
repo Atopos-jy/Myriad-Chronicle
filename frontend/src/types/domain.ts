@@ -348,6 +348,13 @@ export interface Chapter {
   updated_at: string
 }
 
+export interface ChapterNovel {
+  chapter_text: string
+  summary: string
+  unresolved_hooks: string[]
+  sources: { id: string; description: string }[]
+}
+
 /** 用户可选的行动选项。 */
 export interface StoryOption {
   id: string

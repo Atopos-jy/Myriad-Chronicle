@@ -4,6 +4,7 @@
 """
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -98,6 +99,15 @@ class AdvanceResult(BaseModel):
     transitions: list[str] = Field(default_factory=list)
 
 
+class WorldStepRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    request_id: UUID
+    kind: Literal["event", "oracle"] = "event"
+    event: str = Field(min_length=1, max_length=2000)
+    participants: list[UUID] = Field(default_factory=list)
+
+
 class ChooseRequest(BaseModel):
     """提交用户选择。"""
 
@@ -111,3 +121,20 @@ class ChooseResult(BaseModel):
     choice: StoryOption
     effect: dict = Field(default_factory=dict)
     transitions: list[str] = Field(default_factory=list)
+
+class WritingOutput(BaseModel):
+    """写作 Agent 输出；与已提交的事实分别保存。"""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+    chapter_text: str = Field(min_length=1)
+    summary: str = Field(min_length=1)
+    unresolved_hooks: list[str]
+
+
+class NovelSource(BaseModel):
+    id: UUID
+    description: str
+
+
+class NovelOut(WritingOutput):
+    sources: list[NovelSource]

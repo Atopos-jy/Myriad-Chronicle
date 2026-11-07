@@ -6,6 +6,7 @@ import { chapterName, chapterNumber } from '@/story/presentation'
 import type { Chapter, World } from '@/types/domain'
 import { ReaderPanels } from './ReaderPanels'
 import { ReaderCausality } from './ReaderCausality'
+import { useChapterNovel } from '../useChapterNovel'
 
 interface Props {
   world: World
@@ -20,8 +21,10 @@ const FONT_SIZE = { small: 'text-[18px]', normal: 'text-[19px]', large: 'text-[2
 const LINE_HEIGHT = { compact: 'leading-[1.9]', normal: 'leading-[2]', relaxed: 'leading-[2.1]' } as const
 const SURFACE = { mist: 'bg-[#f1f2f1]', grey: 'bg-[#e6e9e7]' } as const
 const HEADER_ACTION = 'inline-flex min-h-10! items-center gap-2! rounded px-3 py-2 text-sm text-[#58645f] hover:bg-[#d9dfdc] focus-visible:outline-2 focus-visible:outline-[#9c5546]'
+const CHAPTER_LINK = 'inline-flex items-center gap-2 rounded-full border border-[#c9d1cb] px-5 py-2.5'
 
 export function ReaderView({ world, chapter, chapters, loading, error, onRetry }: Props) {
+  const writing = useChapterNovel(chapter?.id)
   const [panel, setPanel] = useState<'contents' | 'settings' | null>(null)
   const [fontSize, setFontSize] = useState<keyof typeof FONT_SIZE>('normal')
   const [lineHeight, setLineHeight] = useState<keyof typeof LINE_HEIGHT>('normal')
@@ -57,18 +60,27 @@ export function ReaderView({ world, chapter, chapters, loading, error, onRetry }
             {/* 按参考图中插画的原始区域裁切展示，排除图内文字和控件。 */}
             <img src="/images/chronicles/reader-reference.png" alt="" className="pointer-events-none absolute -top-[127.78%] -left-[28.81%] w-[197.40%] max-w-none" />
           </figure>
-          <section className="min-h-[260px] py-6 text-center">
+          {writing.novel ? (
+            <section aria-label="小说正文" className="min-h-[260px] whitespace-pre-wrap text-[#303a38] wrap-anywhere">{writing.novel.chapter_text}</section>
+          ) : <section className="min-h-[260px] py-6 text-center">
             <h2 className="mb-5 text-[24px] font-medium tracking-[3px] text-[#3f4841]">{chapter ? '静候此篇成文' : '卷帙未启'}</h2>
             <span aria-hidden className="mx-auto mb-7 block h-px w-12 bg-[#a85c4b]" />
-            <p className="m-0 text-[0.85em] text-[#748078]">{chapter ? '本章尚无可阅读正文。' : '此界尚未收录篇目。'}</p>
-          </section>
+            {writing.error && <p role="alert" className="text-sm text-[#8c493c]">{writing.error}</p>}
+            {writing.loading ? <p role="status" className="text-sm">正在读取正文…</p> : writing.readFailed ? (
+              <Button variant="ghost" onClick={writing.retryRead}>重新读取正文</Button>
+            ) : chapter?.state === 'CHAPTER_END' ? (
+              <Button variant="ghost" loading={writing.compiling} onClick={() => void writing.compile()}>
+                {writing.error ? '重新编纂' : '编纂正文'}
+              </Button>
+            ) : <p className="m-0 text-[0.85em] text-[#748078]">{chapter ? '章节结算后可编纂正文。' : '此界尚未收录篇目。'}</p>}
+          </section>}
           <nav aria-label="章节导航" className="mt-8 flex flex-wrap items-center justify-between gap-4 text-xs text-[#879188]">
-            <Button variant="plain" disabled title={previous ? '上一篇目尚无可读正文' : '已是首个篇目'} className="inline-flex items-center gap-2! rounded-full border border-[#c9d1cb] px-5 py-2.5"><ArrowLeft size={15} aria-hidden />上一章</Button>
-            <span>{chapter ? chapterNumber(chapter) : '尚无篇目'} · 正文未提供</span>
-            <Button variant="plain" disabled title={next ? '下一篇目尚无可读正文' : '已是最后篇目'} className="inline-flex items-center gap-2! rounded-full border border-[#c9d1cb] px-5 py-2.5">下一章<ArrowRight size={15} aria-hidden /></Button>
+            {previous ? <Link to={`/worlds/${world.id}/chronicles/${previous.id}`} className={CHAPTER_LINK}><ArrowLeft size={15} aria-hidden />上一章</Link> : <span className={CHAPTER_LINK + ' opacity-50'}>上一章</span>}
+            <span>{chapter ? chapterNumber(chapter) : '尚无篇目'}{writing.novel ? '' : ' · 正文未成篇'}</span>
+            {next ? <Link to={`/worlds/${world.id}/chronicles/${next.id}`} className={CHAPTER_LINK}>下一章<ArrowRight size={15} aria-hidden /></Link> : <span className={CHAPTER_LINK + ' opacity-50'}>下一章</span>}
           </nav>
         </article>
-        <ReaderCausality chapter={chapter} />
+        <ReaderCausality chapter={chapter} novel={writing.novel} />
       </div>
       <ReaderPanels panel={panel} onClose={() => setPanel(null)} chapters={ordered} chapterId={chapter?.id ?? ''} worldId={world.id}
         fontSize={fontSize} lineHeight={lineHeight} surface={surface} onFontSize={setFontSize} onLineHeight={setLineHeight} onSurface={setSurface} />

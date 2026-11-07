@@ -164,3 +164,13 @@ class Ending(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+class ChapterNovel(Base):
+    """文学成文与剧情结算分开保存，每章最多一份成文。"""
+
+    __tablename__ = "chapter_novels"
+
+    chapter_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("chapters.id", ondelete="CASCADE"), primary_key=True
+    )
+    content: Mapped[dict] = mapped_column(JSONB, nullable=False)

@@ -6,7 +6,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_owned_world
@@ -19,16 +19,19 @@ from app.api.schemas.story import (
     ChooseRequest,
     ChooseResult,
     EventOut,
+    NovelOut,
+    WorldStepRequest,
 )
 from app.api.schemas.world_check import EventCheckResult, WorldCheckRequest
 from app.models.character import Character
-from app.models.story import Chapter, StoryEvent
+from app.models.story import Chapter, ChapterNovel, StoryEvent
 from app.models.user import User
 from app.models.world import World
 from app.services.character_act_service import CharacterActError
 from app.services.execution_lock import WorldExecutionBusy, acquire_world_execution
 from app.services.story_service import StoryStateError, advance, submit_choice
 from app.services.world_check_service import EventRejected, check_event
+from app.services.writing_service import WritingError, compile_novel
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["story"])
@@ -46,6 +49,42 @@ def _get_chapter(
         raise HTTPException(status_code=404, detail="章节不存在")
     world = get_owned_world(chapter.world_id, user, session)
     return chapter, world
+
+
+@router.get("/chapters/{chapter_id}/novel", response_model=ApiResponse[NovelOut])
+def read_novel(
+    chapter_id: UUID,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> ApiResponse[NovelOut | None]:
+    _get_chapter(session, chapter_id, user)
+    novel = session.get(ChapterNovel, chapter_id)
+    return ok(NovelOut.model_validate(novel.content) if novel is not None else None)
+
+
+@router.post("/chapters/{chapter_id}/novel", response_model=ApiResponse[NovelOut])
+async def write_novel(
+    chapter_id: UUID,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> ApiResponse[NovelOut]:
+    chapter, world = _get_chapter(session, chapter_id, user)
+    try:
+        acquire_world_execution(session, world.id)
+        session.refresh(chapter)
+        style = world.setting.get("narrative_tone")
+        novel = await compile_novel(session, chapter, style if isinstance(style, str) else "")
+        session.commit()
+        return ok(novel)
+    except (WorldExecutionBusy, StoryStateError) as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except WritingError as exc:
+        session.rollback()
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception:
+        session.rollback()
+        raise
 
 
 @router.get("/worlds/{world_id}/events", response_model=ApiResponse[list[EventOut]])

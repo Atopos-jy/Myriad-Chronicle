@@ -4,6 +4,7 @@ import type {
   AdvanceInput,
   AdvanceResult,
   Chapter,
+  ChapterNovel,
   ChapterCreateInput,
   ChooseResult,
   StoryEvent,
@@ -33,6 +34,10 @@ function buildEventQuery(query: EventQuery): string {
 }
 
 export const storyApi = {
+  getNovel: (chapterId: string) =>
+    http.get<ChapterNovel | null>(`/api/chapters/${chapterId}/novel`),
+  compileNovel: (chapterId: string) =>
+    http.post<ChapterNovel>(`/api/chapters/${chapterId}/novel`, {}),
   /** 某世界的章节列表，按序号升序 */
   listChapters: (worldId: string) => http.get<Chapter[]>(`/api/worlds/${worldId}/chapters`),
 
