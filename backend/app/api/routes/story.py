@@ -96,6 +96,7 @@ def list_events(
     chapter_id: UUID | None = Query(None, description="只看某一章的事件"),
     include_audit: bool = Query(False, description="是否包含被拒事件的审计记录"),
     limit: int = Query(100, ge=1, le=500),
+    before: UUID | None = Query(None, description="上一页最后一个事件的 ID"),
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
 ) -> ApiResponse[list[EventOut]]:
@@ -114,7 +115,12 @@ def list_events(
     if chapter_id is not None:
         stmt = stmt.where(StoryEvent.chapter_id == chapter_id)
 
-    stmt = stmt.order_by(StoryEvent.created_at.desc()).limit(limit)
+    if before is not None:
+        anchor = session.scalar(stmt.where(StoryEvent.id == before))
+        if anchor is None:
+            raise HTTPException(status_code=404, detail="找不到历史记录分页位置")
+        stmt = stmt.where(tuple_(StoryEvent.created_at, StoryEvent.id) < tuple_(anchor.created_at, anchor.id))
+    stmt = stmt.order_by(StoryEvent.created_at.desc(), StoryEvent.id.desc()).limit(limit)
     return ok([EventOut.model_validate(e) for e in session.scalars(stmt).all()])
 
 

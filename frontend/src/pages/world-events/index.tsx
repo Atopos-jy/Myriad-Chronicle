@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
 import { PageContainer } from '@/components/ui/PageContainer'
+import { Button } from '@/components/ui/Button'
+import { CREATOR_OUTLINE_BUTTON } from '@/constants/creator-theme'
+import { useEventHistory } from '@/hooks/useEventHistory'
 import { useWorldWorkspace } from '@/layouts/world-workspace-context'
 import { eventRecords } from '@/utils/worldPresentation'
 import { EventHeader } from './components/EventHeader'
@@ -9,13 +12,14 @@ import { EventDetail } from './components/EventDetail'
 
 export function WorldEventsPage() {
   const { world, chapters, characters, events, loading } = useWorldWorkspace()
+  const history = useEventHistory(world.id, events)
   const [query, setQuery] = useState('')
   const [name, setName] = useState('')
   const [type, setType] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const records = useMemo(
-    () => eventRecords(events, chapters, characters),
-    [events, chapters, characters],
+    () => eventRecords(history.events, chapters, characters),
+    [history.events, chapters, characters],
   )
   const visible = records.filter((record) => {
     if (type && record.type !== type) return false
@@ -51,6 +55,8 @@ export function WorldEventsPage() {
         <EventDetail record={selected} worldId={world.id} characters={characters} />
       </div>
       <p className="mt-5 mb-0 text-[11px] leading-6 text-[#82928c]">此处收录已提交的世界事实及随事件保存的角色行动；被规则拒绝的请求不列入事实记录。</p>
+      {history.error && <p role="alert" className="mt-4 text-sm text-[#f2a39a]">{history.error}</p>}
+      {history.hasMore && <Button variant="plain" className={CREATOR_OUTLINE_BUTTON + ' mt-4'} loading={history.loading} onClick={() => void history.loadOlder()}>载入更早事件</Button>}
     </PageContainer>
   )
 }

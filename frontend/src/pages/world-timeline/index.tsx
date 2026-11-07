@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { CREATOR_OUTLINE_BUTTON, CREATOR_SHELL } from '@/constants/creator-theme'
 import { useObservedWorld } from '@/hooks/useObservedWorld'
+import { useEventHistory } from '@/hooks/useEventHistory'
 import type { WorldWorkspaceContext } from '@/layouts/world-workspace-context'
 import { eventRecords } from '@/utils/worldPresentation'
 import { TimelineRiver } from './components/TimelineRiver'
@@ -41,15 +42,22 @@ function TimelinePageContent({ worldId }: { worldId: string | undefined }) {
 type TimelineContentProps = Pick<WorldWorkspaceContext, 'world' | 'chapters' | 'characters' | 'events'>
 
 function TimelineContent({ world, chapters, characters, events }: TimelineContentProps) {
+  const history = useEventHistory(world.id, events)
   const records = useMemo(() => {
     // 当前只有保存时间；按记录先后排列，不据此推算世界历法或因果。
     const timestamp = (value: string) => {
       const parsed = Date.parse(value)
       return Number.isNaN(parsed) ? Number.MAX_SAFE_INTEGER : parsed
     }
-    return eventRecords(events.filter((event) => event.type !== 'rejected'), chapters, characters)
+    return eventRecords(history.events.filter((event) => event.type !== 'rejected'), chapters, characters)
       .sort((left, right) => timestamp(left.recordedAt) - timestamp(right.recordedAt))
-  }, [events, chapters, characters])
+  }, [history.events, chapters, characters])
 
-  return <TimelineRiver records={records} createdAt={world.created_at} />
+  return <>
+    {(history.hasMore || history.error) && <div className="absolute top-5 right-5 z-10 text-right">
+      {history.hasMore && <Button variant="plain" className={CREATOR_OUTLINE_BUTTON + ' bg-[#0b1c20cc]'} loading={history.loading} onClick={() => void history.loadOlder()}>载入更早事件</Button>}
+      {history.error && <p role="alert" className="mt-2 text-xs text-[#f2a39a]">{history.error}</p>}
+    </div>}
+    <TimelineRiver records={records} createdAt={world.created_at} />
+  </>
 }

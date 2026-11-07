@@ -20,6 +20,7 @@ export interface EventQuery {
   /** 是否带上被拒事件的审计记录，默认只读事实 */
   includeAudit?: boolean
   limit?: number
+  before?: string
 }
 
 /** 把查询条件拼成 query string，空值不拼。 */
@@ -29,6 +30,7 @@ function buildEventQuery(query: EventQuery): string {
   if (query.chapterId) params.set('chapter_id', query.chapterId)
   if (query.includeAudit) params.set('include_audit', 'true')
   if (query.limit) params.set('limit', String(query.limit))
+  if (query.before) params.set('before', query.before)
   const qs = params.toString()
   return qs ? `?${qs}` : ''
 }
