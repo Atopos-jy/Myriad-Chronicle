@@ -22,6 +22,9 @@ export function ObservatoryPage() {
   const [stepOpen, setStepOpen] = useState(false)
   const [zoom, setZoom] = useState(1)
   const selected = characters.find((c) => c.id === selectedId) ?? null
+  const latestStarted = chapters.reduce((latest, chapter) =>
+    chapter.state === 'IDLE' ? latest : Math.max(latest, chapter.chapter_index), 0)
+  const awaitingChoice = chapters.find((chapter) => chapter.state === 'USER_CHOICE' && chapter.chapter_index === latestStarted)
   const toggle = (next: Panel) => setPanel(panel === next ? null : next)
 
   return (
@@ -109,7 +112,7 @@ export function ObservatoryPage() {
         />
       )}
 
-      {stepOpen && <WorldStepDialog worldId={world.id} awaitingChoice={chapters.find((chapter) => chapter.state === 'USER_CHOICE')} onSaved={() => void reload()} onClose={() => setStepOpen(false)} />}
+      {stepOpen && <WorldStepDialog worldId={world.id} awaitingChoice={awaitingChoice} onSaved={() => void reload()} onClose={() => setStepOpen(false)} />}
     </div>
   )
 }

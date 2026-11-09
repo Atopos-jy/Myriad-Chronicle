@@ -19,6 +19,7 @@ from app.api.schemas.relationship import (
 from app.models.character import Character
 from app.models.relationship import CharacterRelationship
 from app.models.user import User
+from app.services.execution_lock import lock_world_edit
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["relationships"])
@@ -93,6 +94,8 @@ def create_relationship(
 ) -> ApiResponse[RelationshipOut]:
     """以 character_id 为关系主体，创建一条指向 to_character_id 的有向关系。"""
     source = _get_owned_character(session, character_id, user)
+    lock_world_edit(session, source.world_id)
+    session.refresh(source)
     target = _get_owned_character(session, payload.to_character_id, user)
 
     if source.world_id != target.world_id:
@@ -124,6 +127,8 @@ def update_relationship(
 ) -> ApiResponse[RelationshipOut]:
     """局部更新关系。"""
     rel = _get_relationship(session, relationship_id, user)
+    lock_world_edit(session, rel.world_id)
+    session.refresh(rel)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(rel, field, value)
     session.commit()
@@ -140,5 +145,7 @@ def delete_relationship(
     user: User = Depends(get_current_user),
 ) -> None:
     """删除关系。"""
-    session.delete(_get_relationship(session, relationship_id, user))
+    rel = _get_relationship(session, relationship_id, user)
+    lock_world_edit(session, rel.world_id)
+    session.delete(rel)
     session.commit()

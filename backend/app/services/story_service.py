@@ -19,7 +19,7 @@
 import uuid
 from enum import Enum
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.schemas.story import (
@@ -76,6 +76,32 @@ _CHARACTER_EAGER = (
 
 class StoryStateError(RuntimeError):
     """状态机拒绝执行：非法迁移、缺前置数据、选项不合法。由路由映射成 409。"""
+
+
+def ensure_world_turn(session: Session, world_id: uuid.UUID, chapter: Chapter | None = None) -> None:
+    """持有世界锁时检查：同一世界只推进一个章节，已落后的章节不能补写状态。"""
+    stmt = select(Chapter.id).where(Chapter.world_id == world_id)
+    if chapter is not None:
+        stmt = stmt.where(Chapter.id != chapter.id)
+    # 被更新章节越过的旧待选章不能补写，也不应卡住后续新章。
+    latest_started = select(func.max(Chapter.chapter_index)).where(
+        Chapter.world_id == world_id, Chapter.state != ChapterState.IDLE.value,
+    ).scalar_subquery()
+    unfinished = stmt.where(
+        Chapter.state.not_in((ChapterState.IDLE.value, ChapterState.CHAPTER_END.value)),
+        Chapter.chapter_index >= func.coalesce(latest_started, 0),
+    )
+    if (chapter is None or chapter.state == ChapterState.IDLE.value) and session.scalar(unfinished.limit(1)) is not None:
+        raise StoryStateError("请先结算此界正在进行的章节")
+    if chapter is not None and session.scalar(stmt.where(
+        Chapter.chapter_index >= chapter.chapter_index, Chapter.state != ChapterState.IDLE.value,
+    ).limit(1)) is not None:
+        raise StoryStateError("已有同序号或更新的章节写入世界，不能再推进此章")
+
+
+def next_chapter_index(session: Session, world_id: uuid.UUID) -> int:
+    last = session.scalar(select(func.max(Chapter.chapter_index)).where(Chapter.world_id == world_id))
+    return (last or 0) + 1
 
 
 def _transition(chapter: Chapter, target: ChapterState) -> None:
@@ -301,6 +327,8 @@ async def advance(
 
     幂等入口：章节处在哪个状态，就从那里接着往下走。
     """
+    if chapter.state not in {ChapterState.CHAPTER_END.value, ChapterState.USER_CHOICE.value}:
+        ensure_world_turn(session, world.id, chapter)
     transitions: list[str] = []
     event_id = chapter.context.get("current_event_id")
     event = session.get(StoryEvent, uuid.UUID(str(event_id))) if event_id else None
@@ -414,6 +442,7 @@ def submit_choice(
             f"章节当前处于 {chapter.state}，没有等待中的选择"
         )
 
+    ensure_world_turn(session, world.id, chapter)
     pending = chapter.context.get("pending_options", [])
     raw = next((o for o in pending if str(o.get("id")) == option_id), None)
     if raw is None:

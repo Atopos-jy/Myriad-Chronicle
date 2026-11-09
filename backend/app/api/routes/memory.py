@@ -22,6 +22,7 @@ from app.api.schemas.memory import (
 from app.models.character import Character, CharacterRuntimeState
 from app.models.memory import CharacterMemory
 from app.models.user import User
+from app.services.execution_lock import lock_world_edit
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["memory"])
@@ -85,6 +86,8 @@ def create_memory(
 ) -> ApiResponse[MemoryOut]:
     """给角色新增一条记忆。"""
     character = _get_owned_character(session, character_id, user)
+    lock_world_edit(session, character.world_id)
+    session.refresh(character)
     memory = CharacterMemory(character_id=character.id, **payload.model_dump())
     session.add(memory)
     session.commit()
@@ -101,6 +104,8 @@ def update_memory(
 ) -> ApiResponse[MemoryOut]:
     """更新记忆。"""
     memory = _get_owned_memory(session, memory_id, user)
+    lock_world_edit(session, memory.character.world_id)
+    session.refresh(memory)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(memory, field, value)
     session.commit()
@@ -115,7 +120,9 @@ def delete_memory(
     user: User = Depends(get_current_user),
 ) -> None:
     """删除记忆。"""
-    session.delete(_get_owned_memory(session, memory_id, user))
+    memory = _get_owned_memory(session, memory_id, user)
+    lock_world_edit(session, memory.character.world_id)
+    session.delete(memory)
     session.commit()
 
 
@@ -129,10 +136,14 @@ def get_runtime_state(
     character = _get_owned_character(session, character_id, user)
     state = character.runtime_state
     if state is None:
-        state = CharacterRuntimeState(character_id=character.id)
-        session.add(state)
-        session.commit()
-        session.refresh(state)
+        lock_world_edit(session, character.world_id)
+        session.refresh(character)
+        state = character.runtime_state
+        if state is None:
+            state = CharacterRuntimeState(character_id=character.id)
+            session.add(state)
+            session.commit()
+            session.refresh(state)
     return ok(RuntimeStateOut.model_validate(state))
 
 
@@ -145,6 +156,8 @@ def upsert_runtime_state(
 ) -> ApiResponse[RuntimeStateOut]:
     """写入运行时状态（覆盖式）。"""
     character = _get_owned_character(session, character_id, user)
+    lock_world_edit(session, character.world_id)
+    session.refresh(character)
     state = character.runtime_state
     if state is None:
         state = CharacterRuntimeState(character_id=character.id, **payload.model_dump())

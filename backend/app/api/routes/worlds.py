@@ -15,6 +15,7 @@ from app.api.schemas.world import PublicWorldItem, WorldCreate, WorldListItem, W
 from app.models.character import Character
 from app.models.user import User
 from app.models.world import World
+from app.services.execution_lock import lock_world_edit
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["worlds"])
@@ -103,6 +104,8 @@ def update_world(
 ) -> ApiResponse[WorldOut]:
     """局部更新世界：只改动传入的字段。"""
     world = _get_world(session, world_id, user)
+    lock_world_edit(session, world.id)
+    session.refresh(world)
     data = payload.model_dump(exclude_unset=True)
     # setting 是子模型，转成 dict 再写进 JSONB 列
     if "setting" in data and data["setting"] is not None:
@@ -121,5 +124,7 @@ def delete_world(
     user: User = Depends(get_current_user),
 ) -> None:
     """删除世界：角色与关系由外键 ondelete=CASCADE 一并清理。"""
-    session.delete(_get_world(session, world_id, user))
+    world = _get_world(session, world_id, user)
+    lock_world_edit(session, world.id)
+    session.delete(world)
     session.commit()

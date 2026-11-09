@@ -6,7 +6,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_owned_world
@@ -29,8 +29,8 @@ from app.models.user import User
 from app.models.world import World
 from app.services.character_act_service import CharacterActError
 from app.services.execution_lock import WorldExecutionBusy, acquire_world_execution
-from app.services.story_service import StoryStateError, advance, submit_choice
 from app.services.world_check_service import EventRejected, check_event
+from app.services.story_service import StoryStateError, advance, ensure_world_turn, next_chapter_index, submit_choice
 from app.services.writing_service import WritingError, compile_novel
 from app.storage.pg import get_session
 
@@ -149,9 +149,17 @@ def create_chapter(
 ) -> ApiResponse[ChapterOut]:
     """创建章节，初始状态为 IDLE。"""
     world = get_owned_world(world_id, user, session)
+    try:
+        acquire_world_execution(session, world.id)
+    except WorldExecutionBusy as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    next_index = next_chapter_index(session, world.id)
+    if "chapter_index" in payload.model_fields_set and payload.chapter_index != next_index:
+        raise HTTPException(status_code=409, detail=f"新章节序号应为 {next_index}")
     chapter = Chapter(
         world_id=world.id,
-        chapter_index=payload.chapter_index,
+        chapter_index=next_index,
         title=payload.title,
         state="IDLE",
         context={},
@@ -212,11 +220,9 @@ async def step_world(
                 raise StoryStateError("请求标识已被使用")
             return ok(ChapterOut.model_validate(existing))
 
-        last_index = session.scalar(
-            select(func.max(Chapter.chapter_index)).where(Chapter.world_id == world.id)
-        )
+        ensure_world_turn(session, world.id)
         chapter = Chapter(
-            id=payload.request_id, world_id=world.id, chapter_index=(last_index or 0) + 1,
+            id=payload.request_id, world_id=world.id, chapter_index=next_chapter_index(session, world.id),
             state="IDLE", title=payload.event[:32], context={},
         )
         session.add(chapter)

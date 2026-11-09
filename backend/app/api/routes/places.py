@@ -15,6 +15,7 @@ from app.api.response import ApiResponse, ok
 from app.api.schemas.place import PlaceCreate, PlaceOut, PlaceUpdate
 from app.models.place import Place
 from app.models.user import User
+from app.services.execution_lock import lock_world_edit
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["places"])
@@ -82,6 +83,7 @@ def create_place(
 ) -> ApiResponse[PlaceOut]:
     """在世界下新增地点。未给坐标即进入「待放置」，由主神稍后手动落点。"""
     world = get_owned_world(world_id, user, session)
+    lock_world_edit(session, world.id)
     _check_parent(session, world.id, payload.parent_id)
     _check_position(payload.position_x, payload.position_y)
 
@@ -113,6 +115,8 @@ def update_place(
     已放置的坐标只在本接口被显式修改时变化，不会被其它地点的增删影响。
     """
     place = _get_place(session, place_id, user)
+    lock_world_edit(session, place.world_id)
+    session.refresh(place)
     data = payload.model_dump(exclude_unset=True)
 
     if "parent_id" in data:
@@ -147,6 +151,8 @@ def delete_place(
     行为由应用保证，换库或本地 SQLite 调试时结果一致。
     """
     place = _get_place(session, place_id, user)
+    lock_world_edit(session, place.world_id)
+    session.refresh(place)
     children = session.scalars(select(Place).where(Place.parent_id == place.id)).all()
     for child in children:
         child.parent_id = None

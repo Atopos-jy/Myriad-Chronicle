@@ -32,6 +32,7 @@ from app.models.character import (
     CharacterRuntimeState,
 )
 from app.models.user import User
+from app.services.execution_lock import lock_world_edit
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["characters"])
@@ -118,6 +119,7 @@ def create_character(
 ) -> ApiResponse[CharacterOut]:
     """创建角色：主表落库后 flush 取 id，再写各状态子表。"""
     get_owned_world(world_id, user, session)
+    lock_world_edit(session, world_id)
 
     character = Character(name=payload.name, world_id=world_id, status=payload.status)
     session.add(character)
@@ -172,6 +174,8 @@ def update_character(
 ) -> ApiResponse[CharacterOut]:
     """更新角色。子表按对象整体覆盖；goals 走「先清后建」保证与表单一致。"""
     character = _get_character(session, character_id, user)
+    lock_world_edit(session, character.world_id)
+    session.refresh(character)
 
     if payload.name is not None:
         character.name = payload.name
@@ -217,5 +221,7 @@ def delete_character(
     user: User = Depends(get_current_user),
 ) -> None:
     """删除角色：状态子表与相关关系由级联 / 外键清理。"""
-    session.delete(_get_character(session, character_id, user))
+    character = _get_character(session, character_id, user)
+    lock_world_edit(session, character.world_id)
+    session.delete(character)
     session.commit()
