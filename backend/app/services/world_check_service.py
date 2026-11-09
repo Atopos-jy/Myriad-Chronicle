@@ -2,6 +2,8 @@
 
 预检零成本，通过后才花一次模型调用。
 被拒事件会落一条 type="rejected" 的记录，满足 world.spec §10.2 的可追溯要求。
+校验器拿不出结论时抛 WorldCheckUnavailable（不是放行）：规则校验是硬约束，
+未校验的事件不能以事实身份落库。
 """
 
 import asyncio
@@ -29,6 +31,19 @@ class EventRejected(RuntimeError):
     def __init__(self, result: EventCheckResult) -> None:
         self.result = result
         super().__init__(result.reason or "事件不符合世界规则")
+
+
+class WorldCheckUnavailable(RuntimeError):
+    """校验器未能给出结论（模型异常、空输出、输出不合契约）。
+
+    world.spec §5.1/§5.4 把规则校验定为硬约束：没有结论就不能放行，
+    否则未校验的事件会以事实身份进入天机录，事后无法与真正通过校验的事件区分。
+    由路由映射成 503，调用方可重试。
+    """
+
+    def __init__(self, result: EventCheckResult) -> None:
+        self.result = result
+        super().__init__(result.reason or "世界规则校验暂不可用")
 
 
 def get_world_agent() -> Agent:
@@ -121,29 +136,37 @@ async def check_event(
     prompt = build_world_check_context(world, event_text, characters)
     try:
         response = await asyncio.to_thread(get_world_agent().run, prompt)
-    except Exception:
-        # 校验器不可用时选择放行：规则校验是增值项，
-        # 不该因为模型抖动让整章无法推进。
-        return EventCheckResult(
-            allowed=True,
-            reason="校验器暂不可用，已放行",
-            checked_by="fallback",
-        )
+    except Exception as exc:
+        raise WorldCheckUnavailable(
+            EventCheckResult(
+                allowed=False,
+                reason="世界规则校验暂不可用，事件未写入",
+                checked_by="fallback",
+            )
+        ) from exc
 
     content = getattr(response, "content", None)
     if not isinstance(content, str) or not content.strip():
-        return EventCheckResult(
-            allowed=True, reason="校验器未返回内容，已放行", checked_by="fallback"
+        raise WorldCheckUnavailable(
+            EventCheckResult(
+                allowed=False,
+                reason="世界规则校验未返回结论，事件未写入",
+                checked_by="fallback",
+            )
         )
 
     try:
         data = _extract_json(content)
         # 不用 bool(...) 强制转换；字符串 "false"、缺字段与非法类型都是校验器故障。
         result = EventCheckResult.model_validate({**data, "checked_by": "world_agent"})
-    except (ValueError, TypeError):
-        return EventCheckResult(
-            allowed=True, reason="校验器输出不合法，已放行", checked_by="fallback"
-        )
+    except (ValueError, TypeError) as exc:
+        raise WorldCheckUnavailable(
+            EventCheckResult(
+                allowed=False,
+                reason="世界规则校验输出不合法，事件未写入",
+                checked_by="fallback",
+            )
+        ) from exc
     if not result.allowed:
         _record_rejection(session, world, event_text, result)
         raise EventRejected(result)

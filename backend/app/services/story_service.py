@@ -346,11 +346,10 @@ async def advance(
 
     # ① IDLE → EVENT_TRIGGER
     if chapter.state == ChapterState.IDLE.value:
-        # 闸门必须先于事件创建和状态迁移；拒绝时章节仍停在 IDLE。
+        # 闸门必须先于事件创建和状态迁移；拒绝或拿不到结论时章节仍停在 IDLE。
+        # check_event 对校验器故障抛 WorldCheckUnavailable，不再交出 fallback 结论。
         gate_text = (payload.event or "").strip() or f"第 {chapter.chapter_index} 章开始"
         check = await check_event(session, world, gate_text, characters)
-        if oracle and check.checked_by == "fallback":
-            raise StoryStateError("世界 Agent 暂未完成校验，神谕未传达")
         event = _create_event(session, chapter, world, payload.event, characters)
         if oracle:
             event.type = "oracle"

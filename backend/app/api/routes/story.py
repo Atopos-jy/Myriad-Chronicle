@@ -29,8 +29,12 @@ from app.models.user import User
 from app.models.world import World
 from app.services.character_act_service import CharacterActError
 from app.services.execution_lock import WorldExecutionBusy, acquire_world_execution
-from app.services.world_check_service import EventRejected, check_event
 from app.services.story_service import StoryStateError, advance, ensure_world_turn, next_chapter_index, submit_choice
+from app.services.world_check_service import (
+    EventRejected,
+    WorldCheckUnavailable,
+    check_event,
+)
 from app.services.writing_service import WritingError, compile_novel
 from app.storage.pg import get_session
 
@@ -179,8 +183,8 @@ async def check_world_event(
 ) -> ApiResponse[EventCheckResult]:
     """独立预校验：只判断事件能否成立，不推进章节、不创建事件。
 
-    与 /advance 的区别：被拒时返回 200 + allowed=false，而不是 409。
-    调用方是在「先问问能不能做」，拒绝本身是正常的业务结论。
+    三种结论：通过 200 + allowed=true；违反规则 200 + allowed=false；
+    校验器拿不出结论 503 —— 最后一种不是业务结论，调用方应重试而不是继续。
     """
     world = get_owned_world(world_id, user, session)
 
@@ -201,6 +205,9 @@ async def check_world_event(
         # 审计记录已由独立 Session 提交，这里只回滚本请求内的其余变更
         session.rollback()
         return ok(exc.result)
+    except WorldCheckUnavailable as exc:
+        session.rollback()
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @router.post("/worlds/{world_id}/step", response_model=ApiResponse[ChapterOut])
@@ -241,6 +248,10 @@ async def step_world(
     except EventRejected as exc:
         session.rollback()
         raise HTTPException(status_code=409, detail=exc.result.reason or "事件不符合世界规则") from exc
+    except WorldCheckUnavailable as exc:
+        # 校验器故障不是业务拒绝：503 提示可重试，章节未创建、事实未写入
+        session.rollback()
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except CharacterActError as exc:
         session.rollback()
         raise HTTPException(status_code=502, detail=f"角色决策失败：{exc}") from exc
@@ -279,6 +290,10 @@ async def advance_chapter(
         if exc.result.violations:
             detail = f"{detail}（{'；'.join(exc.result.violations)}）"
         raise HTTPException(status_code=409, detail=detail) from exc
+    except WorldCheckUnavailable as exc:
+        # 没拿到校验结论：章节停在 IDLE，可重试；不能降级成放行
+        session.rollback()
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except StoryStateError as exc:
         session.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc
