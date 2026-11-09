@@ -13,6 +13,8 @@ from pydantic import BaseModel, ConfigDict, Field
 class WorldSetting(BaseModel):
     """世界基础设定：不频繁变化的描述性信息。"""
 
+    model_config = ConfigDict(extra="allow")
+
     era: str = Field("", description="时代背景，如「架空大唐」")
     geography: list[str] = Field(default_factory=list, description="地理信息")
     culture: str = Field("", description="文化体系")
