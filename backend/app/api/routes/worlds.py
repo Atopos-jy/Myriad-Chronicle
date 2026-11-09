@@ -102,14 +102,33 @@ def update_world(
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
 ) -> ApiResponse[WorldOut]:
-    """局部更新世界：只改动传入的字段。"""
+    """局部更新世界：只改动传入的字段。
+
+    setting 是 JSONB：按字段合并而非整体替换，未传的键（包括模型未声明的
+    扩展键）保留原值。否则「只改叙事基调」会顺手把时代、地理和公开状态
+    重置成默认值，损失不可逆。
+    """
     world = _get_world(session, world_id, user)
     lock_world_edit(session, world.id)
     session.refresh(world)
     data = payload.model_dump(exclude_unset=True)
-    # setting 是子模型，转成 dict 再写进 JSONB 列
-    if "setting" in data and data["setting"] is not None:
-        data["setting"] = payload.setting.model_dump()
+
+    # 四个 JSONB 列一律按键合并，不整体替换。前端编辑规则表单时只发改动过的键，
+    # 整块覆盖会把没出现在表单里的扩展规则一起抹掉。
+    for column in ("setting", "rules", "global_state", "timeline"):
+        patch = data.pop(column, None)
+        if patch is None:
+            continue
+        # 显式传 null 的键视为「保持原值」：列不允许 NULL，且 JSONB 里存 null
+        # 会让读取方拿到 None 而不是契约里的默认值
+        merged = {**(getattr(world, column) or {})}
+        for key, value in patch.items():
+            if column == "rules" and value is None:
+                merged.pop(key, None)
+            elif value is not None:
+                merged[key] = value
+        data[column] = merged
+
     for field, value in data.items():
         setattr(world, field, value)
     session.commit()

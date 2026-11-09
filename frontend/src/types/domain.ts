@@ -80,7 +80,7 @@ export interface WorldCreateInput {
   description?: string
   genre?: string
   setting?: Partial<WorldSetting>
-  rules?: Record<string, string>
+  rules?: Record<string, string | null>
   global_state?: Record<string, unknown>
   timeline?: Record<string, unknown>
 }

@@ -77,7 +77,7 @@ export function validateWorldEditor(form: WorldEditorForm): string | null {
 }
 
 export function worldEditorInput(form: WorldEditorForm, world?: World): WorldCreateInput {
-  const rules = { ...world?.rules, ...form.extraRules }
+  const rules: Record<string, string | null> = { ...world?.rules, ...form.extraRules }
   const editableRules = {
     death_rule: form.deathRule,
     magic_rule: form.magicRule,
@@ -85,6 +85,7 @@ export function worldEditorInput(form: WorldEditorForm, world?: World): WorldCre
   }
   for (const [key, value] of Object.entries(editableRules)) {
     if (value.trim()) rules[key] = value.trim()
+    else if (world && Object.hasOwn(world.rules, key)) rules[key] = null
     else delete rules[key]
   }
 

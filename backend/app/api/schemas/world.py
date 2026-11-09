@@ -34,13 +34,35 @@ class WorldCreate(BaseModel):
     timeline: dict = Field(default_factory=dict, description="世界时间线与重大事件序列")
 
 
+class WorldSettingPatch(BaseModel):
+    """世界设定的局部补丁。
+
+    与 WorldSetting 的区别：没有默认值，未传的字段不会出现在 dump 里，
+    服务层据此只覆盖真正改动过的键，而不是整体替换 setting。
+
+    extra="allow"：setting 是 JSONB，允许存在模型未声明的扩展键；
+    显式传进来的扩展键要能原样落库，不能被 Pydantic 静默丢弃。
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    era: str | None = None
+    geography: list[str] | None = None
+    culture: str | None = None
+    technology_level: str | None = None
+    power_system: dict | None = None
+    discoverable: bool | None = None
+    narrative_tone: str | None = Field(None, max_length=500)
+
+
 class WorldUpdate(BaseModel):
     """更新世界：全部字段可选，只传需要改的。"""
 
     name: str | None = Field(None, min_length=1, max_length=120)
     description: str | None = None
     genre: str | None = None
-    setting: WorldSetting | None = None
+    # 设定按字段合并，未传的键保留原值
+    setting: WorldSettingPatch | None = None
     rules: dict | None = None
     global_state: dict | None = None
     timeline: dict | None = None
