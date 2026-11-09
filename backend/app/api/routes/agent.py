@@ -14,8 +14,10 @@ from app.api.response import ApiResponse, ok
 from app.api.schemas.agent import CharacterActRequest, CharacterActionOut
 from app.models.character import Character
 from app.models.user import User
-from app.services.character_act_service import CharacterActError, run_character_action
+from app.services.character_act_service import CharacterActError, CharacterActionRejected
 from app.services.execution_lock import WorldExecutionBusy, acquire_world_execution
+from app.services.story_service import StoryStateError, record_character_action
+from app.services.world_check_service import EventRejected, WorldCheckUnavailable
 from app.storage.pg import get_session
 
 router = APIRouter(tags=["agent"])
@@ -58,14 +60,15 @@ async def act(
         )
         if character is None:
             raise HTTPException(status_code=404, detail="角色不存在")
-        if character.status != "active":
-            raise HTTPException(status_code=409, detail="该角色当前不可行动")
-        result = await run_character_action(session, character, world, payload.event)
+        result = await record_character_action(session, world, character, payload.event.strip(), payload.request_id)
         session.commit()
         return ok(result)
-    except WorldExecutionBusy as exc:
+    except (WorldExecutionBusy, StoryStateError, EventRejected, CharacterActionRejected) as exc:
         session.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except WorldCheckUnavailable as exc:
+        session.rollback()
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except CharacterActError as exc:
         # 模型侧问题（不可用 / 输出不可解析），回滚避免半截写入
         session.rollback()

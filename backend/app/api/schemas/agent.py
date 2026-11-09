@@ -13,7 +13,8 @@ from pydantic import BaseModel, Field
 class CharacterActRequest(BaseModel):
     """让角色针对一个事件做决策。"""
 
-    event: str = Field(..., min_length=1, description="当前发生的事件")
+    event: str = Field(..., min_length=1, max_length=2000, description="当前发生的事件")
+    request_id: UUID | None = Field(None, description="重试时复用的请求标识")
 
 
 class EmotionChange(BaseModel):
@@ -65,7 +66,7 @@ class CharacterActionOut(BaseModel):
     memory_writes: list[MemoryWrite] = Field(default_factory=list)
     runtime_change: RuntimeChange | None = None
 
-    # 模型自报的越界意图，非空说明它本身违反底线（已自我纠正）
+    # 最终提议仍违反的行为底线；非空时拒绝写回
     violated_rules: list[str] = Field(default_factory=list)
     # 落库统计，便于前端提示「已更新 N 项」
     applied: dict = Field(default_factory=dict)

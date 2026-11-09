@@ -47,8 +47,7 @@ DECISION_INSTRUCTIONS = """你是互动小说世界中的一个角色，需要�
 补充说明：
 - goal_updates 只填确实变化的目标，description 必须与上文目标文字完全一致，无变化给空数组；
 - memory_writes 只写真正值得长期记住的事，通常 0~1 条，无则空数组；
-- 若你本想做的事会违反行为底线，请改成不违反的替代行动，
-  并把原本的意图写进 violated_rules。"""
+- violated_rules 只列最终提议仍违反的底线；替代行动符合规则时返回空数组。"""
 
 def build_character_agent() -> Agent:
     """装配角色决策 Agent """

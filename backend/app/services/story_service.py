@@ -22,6 +22,7 @@ from enum import Enum
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.api.schemas.agent import CharacterActionOut
 from app.api.schemas.story import (
     AdvanceRequest,
     AdvanceResult,
@@ -139,13 +140,17 @@ def _create_event(
     world: World,
     description: str | None,
     characters: list[Character],
+    *,
+    event_id: uuid.UUID | None = None,
+    event_type: str = "story",
 ) -> StoryEvent:
     """创建本章的开场事件。"""
     text = (description or "").strip() or f"第 {chapter.chapter_index} 章开始"
     event = StoryEvent(
+        id=event_id or uuid.uuid4(),
         world_id=world.id,
         chapter_id=chapter.id,
-        type="story",
+        type=event_type,
         trigger={"description": text},
         participants=[str(c.id) for c in characters],
         impact={},
@@ -162,6 +167,7 @@ async def _run_characters(
     world: World,
     characters: list[Character],
     event_text: str,
+    event_id: uuid.UUID,
 ) -> list[CharacterReactionOut]:
     """让每个参与角色依次对事件做出决策。
 
@@ -170,7 +176,7 @@ async def _run_characters(
     """
     reactions: list[CharacterReactionOut] = []
     for character in characters:
-        result = await run_character_action(session, character, world, event_text)
+        result = await run_character_action(session, character, world, event_text, source_event=event_id)
         reactions.append(
             CharacterReactionOut(
                 character_id=result.character_id,
@@ -319,6 +325,43 @@ def _chapter_out(chapter: Chapter) -> ChapterOut:
     return ChapterOut.model_validate(chapter)
 
 
+async def record_character_action(
+    session: Session, world: World, character: Character, text: str, request_id: uuid.UUID | None,
+) -> CharacterActionOut:
+    """独立行动按单人章节结算，调用方持锁并统一提交。"""
+    if request_id is not None:
+        existing = session.get(StoryEvent, request_id)
+        if existing is not None:
+            if (existing.world_id != world.id or existing.type != "character"
+                    or existing.participants != [str(character.id)]
+                    or existing.trigger.get("description") != text
+                    or "independent_action" not in existing.result):
+                raise StoryStateError("请求标识已用于另一项操作")
+            return CharacterActionOut.model_validate(existing.result["independent_action"])
+    ensure_world_turn(session, world.id)
+    if character.status != "active":
+        raise StoryStateError("该角色当前不可行动")
+    check = await check_event(session, world, text, [character])
+    chapter = Chapter(world_id=world.id, chapter_index=next_chapter_index(session, world.id), title=text[:32], state="IDLE", context={})
+    session.add(chapter)
+    session.flush()
+    event = _create_event(session, chapter, world, text, [character], event_id=request_id, event_type="character")
+    _transition(chapter, ChapterState.EVENT_TRIGGER)
+    result = await run_character_action(session, character, world, text, source_event=event.id)
+    reaction = CharacterReactionOut.model_validate(result.model_dump())
+    event.result = {
+        "world_check": check.model_dump(mode="json"),
+        "reactions": [reaction.model_dump(mode="json")],
+        "independent_action": result.model_dump(mode="json"),
+    }
+    chapter.context = {"current_event_id": str(event.id), "reactions": event.result["reactions"]}
+    _transition(chapter, ChapterState.CHARACTER_INTERACTION)
+    _transition(chapter, ChapterState.STORY_RESOLUTION)
+    _close_chapter(session, chapter, world, text)
+    _transition(chapter, ChapterState.CHAPTER_END)
+    return result
+
+
 async def advance(
     session: Session, chapter: Chapter, world: World, payload: AdvanceRequest,
     *, oracle: bool = False,
@@ -367,16 +410,15 @@ async def advance(
     # ② EVENT_TRIGGER → CHARACTER_INTERACTION
     if chapter.state == ChapterState.EVENT_TRIGGER.value:
         event_text = chapter.context.get("event_text", "")
-        reactions = await _run_characters(session, world, characters, event_text)
-
         event_id = chapter.context.get("current_event_id")
         event = session.get(StoryEvent, uuid.UUID(event_id)) if event_id else None
-        if event is not None:
-            # 把角色反应写进事件的 result，事件与行动不再割裂
-            event.result = {
-                **event.result,
-                "reactions": [r.model_dump(mode="json") for r in reactions]
-            }
+        if event is None or event.chapter_id != chapter.id or event.world_id != world.id:
+            raise StoryStateError("找不到本章关联的开场事件")
+        reactions = await _run_characters(session, world, characters, event_text, event.id)
+        event.result = {
+            **event.result,
+            "reactions": [r.model_dump(mode="json") for r in reactions]
+        }
 
         chapter.context = {
             **chapter.context,

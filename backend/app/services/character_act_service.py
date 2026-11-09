@@ -8,6 +8,7 @@ import asyncio
 import json
 import re
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -20,11 +21,17 @@ from app.agents.members.character_agent import build_character_agent
 from app.api.schemas.agent import CharacterActionOut
 from app.models.character import Character, CharacterEmotionState, CharacterRuntimeState
 from app.models.memory import CharacterMemory
+from app.models.place import Place
 from app.models.world import World
+from app.services.world_check_service import check_event
 
 
 class CharacterActError(RuntimeError):
     """角色决策失败：模型不可用或输出不可解析，由路由映射成 502。"""
+
+
+class CharacterActionRejected(CharacterActError):
+    """提议的行动或写回不符合业务约束。"""
 
 
 # Agent 本身无状态，进程内复用一个实例即可
@@ -82,7 +89,7 @@ def _extract_json(text: str) -> dict:
         raise CharacterActError(f"模型输出不是合法 JSON：{text[:200]}") from exc
 
 
-def _apply_result(session: Session, character: Character, result: CharacterActionOut) -> dict:
+def _apply_result(session: Session, character: Character, result: CharacterActionOut, source_event: UUID | None = None) -> dict:
     """把决策结果写回数据库。
 
     权限边界：只动当前角色自己的子表（协作流程 §7.3 的要求）。
@@ -123,6 +130,7 @@ def _apply_result(session: Session, character: Character, result: CharacterActio
                 content=write.content,
                 importance=write.importance,
                 emotion_tag=list(write.emotion_tag),
+                source_event=source_event,
             )
         )
         applied["memories"] += 1
@@ -146,11 +154,41 @@ def _apply_result(session: Session, character: Character, result: CharacterActio
     return applied
 
 
+def validate_character_changes(session: Session, character: Character, world: World, result: CharacterActionOut) -> None:
+    if not result.action.strip():
+        raise CharacterActionRejected("角色行动不能为空")
+    if result.violated_rules:
+        raise CharacterActionRejected("角色行动触及行为底线，未写入世界")
+    if any(memory.memory_type not in {"short_term", "long_term"} for memory in result.memory_writes):
+        raise CharacterActionRejected("人物 Agent 只能写入短期或长期记忆")
+    change = result.runtime_change
+    if change is None:
+        return
+    state = character.runtime_state
+    health = state.health if state is not None and state.health is not None else 100
+    if not 0 <= health + change.health_delta <= 100:
+        raise CharacterActionRejected("角色生命值变化超出 0–100")
+    if change.location is None:
+        return
+    location = change.location.strip()
+    if not location:
+        raise CharacterActionRejected("角色目的地不能为空")
+    if (state is not None and location == state.location) or location in (world.setting.get("geography") or []):
+        change.location = location
+        return
+    place_id = session.scalar(select(Place.id).where(Place.world_id == world.id, Place.name == location).limit(1))
+    if place_id is None:
+        raise CharacterActionRejected("角色目的地未在此界登记")
+    change.location = location
+
+
 async def run_character_action(
     session: Session,
     character: Character,
     world: World,
     event: str,
+    *,
+    source_event: UUID | None = None,
 ) -> CharacterActionOut:
     """执行一次角色决策；只 flush，事务提交由行动或章节请求统一负责。"""
     memories = retrieve_memories(session, character.id)
@@ -195,6 +233,13 @@ async def run_character_action(
     except Exception as exc:  # Pydantic 校验失败：字段类型不符等
         raise CharacterActError(f"模型输出字段不合法：{exc}") from exc
 
-    result.applied = _apply_result(session, character, result)
+    validate_character_changes(session, character, world, result)
+    proposal = result.model_dump(mode="json", exclude={"reasoning", "applied"})
+    await check_event(
+        session, world,
+        f"开场事实：{event}\n拟提交的人物行动及状态变化：{json.dumps(proposal, ensure_ascii=False)}",
+        [character],
+    )
+    result.applied = _apply_result(session, character, result, source_event)
     session.flush()
     return result

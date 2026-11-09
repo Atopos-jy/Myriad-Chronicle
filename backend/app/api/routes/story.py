@@ -27,7 +27,7 @@ from app.models.character import Character
 from app.models.story import Chapter, ChapterNovel, StoryEvent
 from app.models.user import User
 from app.models.world import World
-from app.services.character_act_service import CharacterActError
+from app.services.character_act_service import CharacterActError, CharacterActionRejected
 from app.services.execution_lock import WorldExecutionBusy, acquire_world_execution
 from app.services.story_service import StoryStateError, advance, ensure_world_turn, next_chapter_index, submit_choice
 from app.services.world_check_service import (
@@ -242,7 +242,7 @@ async def step_world(
         chapter.context = {**chapter.context, "manual_step": True}
         session.commit()
         return ok(ChapterOut.model_validate(chapter))
-    except (WorldExecutionBusy, StoryStateError) as exc:
+    except (WorldExecutionBusy, StoryStateError, CharacterActionRejected) as exc:
         session.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except EventRejected as exc:
@@ -294,7 +294,7 @@ async def advance_chapter(
         # 没拿到校验结论：章节停在 IDLE，可重试；不能降级成放行
         session.rollback()
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except StoryStateError as exc:
+    except (StoryStateError, CharacterActionRejected) as exc:
         session.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except CharacterActError as exc:
